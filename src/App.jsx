@@ -907,14 +907,31 @@ ${courseText.slice(0, 35000)}`;
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json' }
+            generationConfig: {
+              responseMimeType: "application/json",
+              maxOutputTokens: 8192,
+              temperature: 0.4,
+              thinkingConfig: { thinkingBudget: 0 }
+            },
+            safetySettings: [
+              { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" },
+              { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+              { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+              { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" }
+            ]
           })
         }
       );
 
       const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error?.message || `Erreur API (${res.status})`);
+      }
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) throw new Error("Réponse vide de l'IA");
+      if (!rawText) {
+        const reason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "INCONNUE";
+        throw new Error(`Réponse vide de l'IA (Raison : ${reason})`);
+      }
 
       const parsedQuestions = JSON.parse(rawText);
       if (!Array.isArray(parsedQuestions) || parsedQuestions.length < 5) {
