@@ -895,7 +895,7 @@ Réponds UNIQUEMENT avec un tableau JSON valide (sans markdown, sans texte autou
     "explanation": "Explication concise de la bonne réponse."
   }
 ]
-Note : "answer" est l'index (0, 1, 2 ou 3) de la bonne réponse dans "options".
+Note : "answer" est l'index (0, 1, 2 ou 3) de la bonne réponse dans "options". Répartis équitablement et aléatoirement les bonnes réponses entre les index 0, 1, 2 et 3.
 
 COURS :
 ${courseText.slice(0, 35000)}`;
@@ -938,12 +938,27 @@ ${courseText.slice(0, 35000)}`;
         throw new Error("Format de questions invalide");
       }
 
+      const shuffledQuestions = parsedQuestions.slice(0, 15).map((item) => {
+        if (!Array.isArray(item.options) || typeof item.answer !== "number") return item;
+        const correctText = item.options[item.answer];
+        const shuffled = [...item.options];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return {
+          ...item,
+          options: shuffled,
+          answer: shuffled.indexOf(correctText)
+        };
+      });
+
       const { data: inserted, error: dbError } = await supabase
         .from('custom_courses')
         .insert([{
           title: newTitle.trim(),
           author: pseudo.trim(),
-          questions: parsedQuestions.slice(0, 15)
+          questions: shuffledQuestions
         }])
         .select()
         .single();
