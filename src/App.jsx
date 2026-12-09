@@ -338,7 +338,7 @@ const DEFAULT_COURSES = [
           "Sécrétion massive d'ANP"
         ],
         answer: 1,
-        explanation: "La baisse d'activité des barorécepteurs stimule le sympathique (↑ Fc, ↑ inotropisme, vasoconstriction) et inhibe le parasympathique."
+        explanation: "La baisse d'activité des barorécepteurs stimule le sympathique (↑ Fc, ↑ inotropisme, vasoconstriction) et inhibe le sympathique/parasympathique."
       },
       {
         q: "Quel est le vasoconstricteur endogène le plus puissant produit par l'endothélium ?",
@@ -517,6 +517,238 @@ const DEFAULT_COURSES = [
         ],
         answer: 1,
         explanation: "Le rein synthétise l'EPO (érythropoïèse) et active la vitamine D en calcitriol (↑ calcémie)."
+      }
+    ]
+  },
+  {
+    id: 'acides_bases',
+    title: 'Acides, Bases, Polyacides & Ampholytes',
+    tag: 'Module 4 • Chimie des Solutions',
+    desc: 'pKa, effets inductifs, acides/bases forts & faibles, tampons et ampholytes.',
+    color: '#d97706',
+    bgLight: '#fffbeb',
+    icon: '🧪',
+    isCustom: false,
+    questions: [
+      {
+        q: "Parmi les acides carboxyliques suivants, lequel est le plus fort (pKa le plus faible) ?",
+        options: [
+          "CH3-CH2-COOH (Acide propanoïque)",
+          "CH2Cl-CH2-COOH (Acide 3-chloropropanoïque)",
+          "CH3-CHCl-COOH (Acide 2-chloropropanoïque)",
+          "CH3-COOH (Acide éthanoïque)"
+        ],
+        answer: 2,
+        explanation: "Le chlore exerce un effet inductif attracteur (-I) qui stabilise la base conjuguée R-COO-. Cet effet décroît avec la distance et est maximal en position α (carbone 2)."
+      },
+      {
+        q: "Concernant les définitions de Brönsted-Lowry et de Lewis, quelle affirmation est exacte ?",
+        options: [
+          "Un acide de Brönsted est un accepteur de doublet électronique",
+          "Une base de Lewis possède obligatoirement un atome d'hydrogène mobile",
+          "Al3+ ou BF3 sont des acides de Lewis car ils possèdent une lacune électronique",
+          "Un acide de Lewis est toujours un acide au sens de Brönsted-Lowry"
+        ],
+        answer: 2,
+        explanation: "Un acide de Lewis est un accepteur de doublet électronique possédant une orbitale vacante (ex. BF3, AlCl3), sans nécessairement posséder de proton H+."
+      },
+      {
+        q: "À 60 °C, le produit ionique de l'eau vaut Ke = 10^-13. Quel est alors le pH de la neutralité chimique ?",
+        options: [
+          "pH = 7,0 (l'eau devient basique)",
+          "pH = 6,5 (l'eau reste neutre)",
+          "pH = 7,5 (l'eau devient acide)",
+          "pH = 13,0"
+        ],
+        answer: 1,
+        explanation: "La neutralité chimique est définie par [H3O+] = [OH-], soit pH = ½ pKe = 13 / 2 = 6,5. Le milieu reste parfaitement neutre."
+      },
+      {
+        q: "Quelle est l'équation d'électroneutralité correcte pour une solution aqueuse de sulfate d'aluminium Al2(SO4)3 ?",
+        options: [
+          "[Al3+] + [H3O+] = [SO4^2-] + [OH-]",
+          "3[Al3+] + [H3O+] = 2[SO4^2-] + [OH-]",
+          "2[Al3+] + [H3O+] = 3[SO4^2-] + [OH-]",
+          "3[Al3+] = 2[SO4^2-]"
+        ],
+        answer: 1,
+        explanation: "Chaque ion Al3+ apporte 3 charges positives et chaque ion SO4^2- apporte 2 charges négatives, sans oublier les ions propres de l'eau (H3O+ et OH-)."
+      },
+      {
+        q: "On dissout de l'acide phosphorique H3PO4 à une formalité F0 = 0,1 mol/L. Quelle relation exprime la conservation de la matière ?",
+        options: [
+          "F0 = [H3PO4] + [H2PO4-] + [HPO4^2-] + [PO4^3-]",
+          "F0 = [H3PO4] + 2[H2PO4-] + 3[HPO4^2-]",
+          "F0 = [H3O+] + [PO4^3-]",
+          "F0 = [H3PO4] - [PO4^3-]"
+        ],
+        answer: 0,
+        explanation: "La formalité F0 est la somme des concentrations à l'équilibre de toutes les formes acido-basiques issues de l'espèce introduite initialement."
+      },
+      {
+        q: "Pour utiliser la formule simplifiée pH = -log(F0) d'un acide fort à 25 °C (à 0,05 unité près), quelle condition doit vérifier F0 ?",
+        options: [
+          "F0 > 10^-2 mol/L",
+          "F0 > 2·10^-6 mol/L",
+          "F0 < 10^-7 mol/L",
+          "F0 > 10^-4 mol/L"
+        ],
+        answer: 1,
+        explanation: "Lorsque F0 > 2·10^-6 mol/L, les ions OH- issus de l'autoprotolyse de l'eau sont négligeables devant les ions H3O+ apportés par l'acide fort."
+      },
+      {
+        q: "On prépare une solution d'acide nitrique HNO3 (acide fort) de concentration F0 = 1,0·10^-8 mol/L à 25 °C. Quel est son pH ?",
+        options: [
+          "pH = 8,00",
+          "pH = 7,00",
+          "pH = 6,98",
+          "pH = 6,00"
+        ],
+        answer: 2,
+        explanation: "Un acide ne donne jamais un pH > 7. À très grande dilution, [H3O+]² - F0[H3O+] - Ke = 0 donne [H3O+] ≈ 1,05·10^-7 M, soit pH = 6,98."
+      },
+      {
+        q: "Quel est le pH à 25 °C d'une solution aqueuse d'hydroxyde de baryum Ba(OH)2 (base forte totalement dissociée) à F0 = 5,0·10^-3 mol/L ?",
+        options: [
+          "pH = 2,30",
+          "pH = 11,70",
+          "pH = 12,00",
+          "pH = 11,40"
+        ],
+        answer: 2,
+        explanation: "La dissociation de Ba(OH)2 libère 2 moles d'ions OH- par mole dissoute : [OH-] = 2 × F0 = 1,0·10^-2 mol/L, d'où pH = 14 + log(10^-2) = 12,00."
+      },
+      {
+        q: "On mélange 100 mL de HCl à 0,02 mol/L avec 100 mL de HBr à 0,04 mol/L. Quel est le pH du mélange ?",
+        options: [
+          "pH = 1,22",
+          "pH = 1,52",
+          "pH = 1,70",
+          "pH = 2,00"
+        ],
+        answer: 1,
+        explanation: "n(H3O+) = (0,1 × 0,02) + (0,1 × 0,04) = 0,006 mol dans V = 0,2 L, soit [H3O+] = 0,03 mol/L et pH = -log(0,03) = 1,52."
+      },
+      {
+        q: "Pourquoi l'acide perchlorique (pKa ≈ -10) et l'acide chlorhydrique (pKa ≈ -7) ont-ils le même pH dans l'eau à concentration égale ?",
+        options: [
+          "Parce qu'ils ont la même masse molaire",
+          "Parce que l'eau exerce un effet nivelant : tout acide plus fort que H3O+ réagit totalement avec l'eau",
+          "Parce que leurs bases conjuguées sont des bases fortes",
+          "Parce que le produit ionique de l'eau limite leur solubilité"
+        ],
+        answer: 1,
+        explanation: "Dans l'eau, tous les acides de pKa < 0 sont totalement dissociés et ramenés à la force de l'acide H3O+ : c'est l'effet nivelant de l'eau."
+      },
+      {
+        q: "Quelle est la formule simplifiée du pH d'une solution d'acide faible AH (pKa, formalité F0) faiblement dissocié ?",
+        options: [
+          "pH = pKa - log(F0)",
+          "pH = ½(pKa - log F0)",
+          "pH = ½(pKa + log F0)",
+          "pH = 7 + ½(pKa + log F0)"
+        ],
+        answer: 1,
+        explanation: "Si α ≤ 0,115, on approxime [AH] ≈ F0 et [A-] ≈ [H3O+], ce qui conduit à [H3O+] = √(Ka·F0), soit pH = ½(pKa - log F0)."
+      },
+      {
+        q: "Comment évolue le coefficient de dissociation α d'un acide faible lorsqu'on dilue la solution (diminution de F0) ?",
+        options: [
+          "α diminue (l'acide est moins dissocié)",
+          "α reste constant car il ne dépend que du pKa",
+          "α augmente (loi de dilution d'Ostwald) et tend vers 1 à dilution infinie",
+          "α augmente uniquement si pKa > 7"
+        ],
+        answer: 2,
+        explanation: "D'après la loi de dilution d'Ostwald (Ka = F0·α²/(1-α)), lorsque F0 diminue, α augmente : plus un acide faible est dilué, plus il se dissocie."
+      },
+      {
+        q: "Dans le cours, la formule simplifiée du pH d'un acide faible est valide (à 0,05 unité près) tant que le coefficient de dissociation α vérifie :",
+        options: [
+          "α ≤ 0,01",
+          "α ≤ 0,115 (soit Ka / F0 ≤ 1,5·10^-2)",
+          "α ≥ 0,50",
+          "α ≤ 0,25"
+        ],
+        answer: 1,
+        explanation: "Une erreur relative de 11,5 % sur [H3O+] correspond exactement à un écart ΔpH = -log(1 - 0,115) ≈ 0,05 unité de pH."
+      },
+      {
+        q: "On prépare une solution d'ammoniac NH3 (pKa = 9,2) de concentration F0 = 1,0·10^-2 mol/L. Quel est le pH de cette solution ?",
+        options: [
+          "pH = 5,6",
+          "pH = 10,6",
+          "pH = 11,2",
+          "pH = 8,4"
+        ],
+        answer: 1,
+        explanation: "Pour une base faible : pH = 7 + ½(pKa + log F0) = 7 + ½(9,2 - 2) = 7 + 3,6 = 10,6."
+      },
+      {
+        q: "Une solution tampon composée d'un couple AH/A- présente un pouvoir tampon maximal lorsque :",
+        options: [
+          "[AH] = 10 × [A-]",
+          "pH = pKa (soit [AH] = [A-])",
+          "pH = 7,0 quel que soit le couple choisi",
+          "La solution est très diluée (F0 < 10^-5 M)"
+        ],
+        answer: 1,
+        explanation: "D'après Henderson-Hasselbalch (pH = pKa + log([A-]/[AH])), le pouvoir tampon est maximal lorsque [AH] = [A-], donc à pH = pKa."
+      },
+      {
+        q: "L'ion HCO3- appartient aux couples H2CO3/HCO3- (pKa1 = 6,4) et HCO3-/CO3^2- (pKa2 = 10,3). Quel est le pH d'une solution de NaHCO3 à 0,1 mol/L ?",
+        options: [
+          "pH = 6,40",
+          "pH = 8,35",
+          "pH = 10,30",
+          "pH = 7,00"
+        ],
+        answer: 1,
+        explanation: "HCO3- est un ampholyte : son pH vaut la demi-somme des deux pKa : pH = ½(pKa1 + pKa2) = (6,4 + 10,3) / 2 = 8,35."
+      },
+      {
+        q: "La leucine possède pKa1 = 2,36 (-COOH) et pKa2 = 9,60 (-NH3+). À pH = 6,0, sous quelle forme majoritaire se trouve-t-elle ?",
+        options: [
+          "Cationique (H3N+-CHR-COOH)",
+          "Zwitterion / amphion (H3N+-CHR-COO-), globalement neutre",
+          "Anionique (H2N-CHR-COO-)",
+          "Neutre non ionisée (H2N-CHR-COOH)"
+        ],
+        answer: 1,
+        explanation: "Entre pKa1 = 2,36 et pKa2 = 9,60, -COOH est déprotoné (-COO-) et -NH2 reste protoné (-NH3+) : la forme majoritaire est le zwitterion (pHi = 5,98)."
+      },
+      {
+        q: "L'acide tartrique est un diacide faible à pKa proches (pKa1 = 3,04 ; pKa2 = 4,37). Pourquoi ne peut-on pas négliger la 2e acidité ?",
+        options: [
+          "Parce que pKa2 - pKa1 < 2, les deux dissociations se recouvrent partiellement",
+          "Parce que la deuxième acidité d'un diacide est toujours plus forte que la première",
+          "Parce que l'acide tartrique est un diacide fort",
+          "Parce que l'ion HA- précipite en milieu acide"
+        ],
+        answer: 0,
+        explanation: "Lorsque l'écart ΔpKa = pKa2 - pKa1 est faible (1,33 ici), la formation de A^2- n'est plus négligeable lors de la première dissociation."
+      },
+      {
+        q: "Pour un diacide H2A, on définit les coefficients de répartition α0, α1 et α2. Quelle relation est toujours vérifiée ?",
+        options: [
+          "α0 + α1 + α2 = 1",
+          "α0 = α1 = α2 = 0,33",
+          "α0 × α1 × α2 = Ka1·Ka2",
+          "α1 est maximal lorsque pH = pKa1"
+        ],
+        answer: 0,
+        explanation: "Par conservation de la matière (F0 = [H2A] + [HA-] + [A^2-]), la somme des coefficients de répartition vaut toujours 1 (100 %)."
+      },
+      {
+        q: "Pour un diacide H2A (constantes Ka1 et Ka2), quelle est l'expression exacte du coefficient α0 = [H2A] / F0 ?",
+        options: [
+          "α0 = [H3O+]² / ([H3O+]² + Ka1[H3O+] + Ka1·Ka2)",
+          "α0 = (Ka1·Ka2) / ([H3O+]² + Ka1[H3O+] + Ka1·Ka2)",
+          "α0 = (Ka1[H3O+]) / ([H3O+]² + Ka1[H3O+] + Ka1·Ka2)",
+          "α0 = [H3O+] / ([H3O+] + Ka1)"
+        ],
+        answer: 0,
+        explanation: "En remplaçant [HA-] et [A^2-] en fonction de [H2A] et [H3O+] dans F0, on obtient au dénominateur le polynôme [H3O+]² + Ka1[H3O+] + Ka1·Ka2."
       }
     ]
   }
