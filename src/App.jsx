@@ -885,7 +885,11 @@ export default function App() {
     setGenError('');
 
     try {
-      const prompt = `Tu es un professeur de faculté de pharmacie/médecine. À partir du cours ci-dessous, génère exactement 15 questions de QCM difficiles et précises pour réviser un examen.
+      
+      const courseLen = (courseText || "").trim().length;
+      const targetQuestionCount = courseLen > 12000 ? 70 : courseLen > 6000 ? 55 : 40;
+
+      const prompt = `Tu es un professeur de faculté de pharmacie/médecine. À partir du cours ci-dessous, génère exactement ${targetQuestionCount} questions (minimum 40) de QCM difficiles et précises pour réviser un examen.
 Réponds UNIQUEMENT avec un tableau JSON valide (sans markdown, sans texte autour) respectant strictement cette structure :
 [
   {
@@ -898,7 +902,7 @@ Réponds UNIQUEMENT avec un tableau JSON valide (sans markdown, sans texte autou
 Note : "answer" est l'index (0, 1, 2 ou 3) de la bonne réponse dans "options". Répartis équitablement et aléatoirement les bonnes réponses entre les index 0, 1, 2 et 3.
 
 COURS :
-${courseText.slice(0, 35000)}`;
+${courseText.slice(0, targetQuestionCount)}`;
 
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`,
@@ -909,7 +913,7 @@ ${courseText.slice(0, 35000)}`;
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: {
               responseMimeType: "application/json",
-              maxOutputTokens: 8192,
+              maxOutputTokens: 16384,
               temperature: 0.4
             },
             safetySettings: [
@@ -937,7 +941,7 @@ ${courseText.slice(0, 35000)}`;
         throw new Error("Format de questions invalide");
       }
 
-      const shuffledQuestions = parsedQuestions.slice(0, 15).map((item) => {
+      const shuffledQuestions = parsedQuestions.slice(0, targetQuestionCount).map((item) => {
         if (!Array.isArray(item.options) || typeof item.answer !== "number") return item;
         const correctText = item.options[item.answer];
         const shuffled = [...item.options];
@@ -1152,7 +1156,7 @@ ${courseText.slice(0, 35000)}`;
           <div className="quiz-card">
             <div className="quiz-meta">
               <span className="pill" style={{ background: '#f5f3ff', color: '#7c3aed' }}>
-                ✨ Générateur IA • 15 Questions
+                ✨ Générateur IA • ${targetQuestionCount} questions (minimum 40)
               </span>
               <button className="btn-ghost" onClick={() => setView('home')}>✕ Annuler</button>
             </div>
@@ -1161,7 +1165,7 @@ ${courseText.slice(0, 35000)}`;
               Transforme un cours en QCM pour toute la promo
             </h2>
             <p className="course-desc" style={{ marginBottom: 22 }}>
-              Importe un fichier PDF ou colle le texte de ton cours. L'IA génère 15 questions corrigées et l'ajoute à l'accueil.
+              Importe un fichier PDF ou colle le texte de ton cours. L'IA génère ${targetQuestionCount} questions (minimum 40) corrigées et l'ajoute à l'accueil.
             </p>
 
             <form onSubmit={handleGenerateQuiz} className="create-form">
@@ -1197,7 +1201,7 @@ ${courseText.slice(0, 35000)}`;
               {genError && <p className="error-msg" style={{ marginBottom: 14 }}>⚠️ {genError}</p>}
 
               <button type="submit" className="btn-next" style={{ background: '#7c3aed' }} disabled={generating}>
-                {generating ? '⏳ Génération des 15 QCM en cours (~10 sec)...' : '🚀 Générer les 15 questions et lancer le quiz'}
+                {generating ? '⏳ Génération des 15 QCM en cours (~10 sec)...' : '🚀 Générer le quiz (40+ questions selon le cours) et lancer le quiz'}
               </button>
             </form>
           </div>
