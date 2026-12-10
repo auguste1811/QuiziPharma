@@ -902,7 +902,7 @@ Réponds UNIQUEMENT avec un tableau JSON valide (sans markdown, sans texte autou
 Note : "answer" est l'index (0, 1, 2 ou 3) de la bonne réponse dans "options". Répartis équitablement et aléatoirement les bonnes réponses entre les index 0, 1, 2 et 3.
 
 COURS :
-${courseText.slice(0, targetQuestionCount)}`;
+${courseText.slice(0, 35000)}`;
 
       
       const callGeminiWithFallback = async (payload) => {
@@ -1174,7 +1174,7 @@ ${courseText.slice(0, targetQuestionCount)}`;
           <div className="quiz-card">
             <div className="quiz-meta">
               <span className="pill" style={{ background: '#f5f3ff', color: '#7c3aed' }}>
-                ✨ Générateur IA • ${targetQuestionCount} questions (minimum 40)
+                ✨ Générateur IA • 40+ questions adaptatives
               </span>
               <button className="btn-ghost" onClick={() => setView('home')}>✕ Annuler</button>
             </div>
@@ -1183,7 +1183,7 @@ ${courseText.slice(0, targetQuestionCount)}`;
               Transforme un cours en QCM pour toute la promo
             </h2>
             <p className="course-desc" style={{ marginBottom: 22 }}>
-              Importe un fichier PDF ou colle le texte de ton cours. L'IA génère ${targetQuestionCount} questions (minimum 40) corrigées et l'ajoute à l'accueil.
+              Importe un fichier PDF ou colle le texte de ton cours. L'IA génère automatiquement 40 à 70 questions corrigées selon la taille du cours et l'ajoute à l'accueil.
             </p>
 
             <form onSubmit={handleGenerateQuiz} className="create-form">
