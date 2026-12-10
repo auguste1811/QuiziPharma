@@ -189,6 +189,227 @@ const DEFAULT_COURSES = [
         answer: 2,
         explanation: "Le corpuscule de Pacini, situé dans la profondeur du derme, possède une capsule lamellaire concentrique sensible aux vibrations rapides."
       }
+    ,
+      {
+        "q": "Quelle structure corticale constitue l'aire somesthésique primaire (SI) ?",
+        "options": [
+          "Le gyrus précentral (aire 4 de Brodmann)",
+          "Le gyrus postcentral du lobe pariétal (aires 3a, 3b, 1 et 2)",
+          "Le cortex insulaire postérieur",
+          "Le gyrus cingulaire antérieur"
+        ],
+        "answer": 1,
+        "explanation": "L'aire somesthésique primaire (SI) occupe le gyrus postcentral du lobe pariétal (aires 3a, 3b, 1 et 2 de Brodmann)."
+      },
+      {
+        "q": "Quelle sous-aire de SI reçoit principalement les afférences proprioceptives issues des fuseaux neuromusculaires ?",
+        "options": [
+          "L'aire 3a",
+          "L'aire 3b",
+          "L'aire 1",
+          "L'aire 2"
+        ],
+        "answer": 0,
+        "explanation": "L'aire 3a traite majoritairement les informations proprioceptives musculaires, tandis que 3b et 1 traitent les signaux cutanés."
+      },
+      {
+        "q": "À quel niveau décussent les axones de la voie lemniscale (colonnes dorsales) ?",
+        "options": [
+          "Dans la commissure blanche antérieure de la moelle spinale",
+          "Dans le bulbe rachidien (lemnisque médian)",
+          "Dans le mésencéphale",
+          "Dans la capsule interne"
+        ],
+        "answer": 1,
+        "explanation": "Les deutoneurones des noyaux gracile et cunéiforme décussent dans le bulbe rachidien pour former le lemnisque médian."
+      },
+      {
+        "q": "Où décussent les fibres du faisceau spinothalamique (voie extra-lemniscale) ?",
+        "options": [
+          "Dans le bulbe rachidien",
+          "Dans la moelle spinale, à 1 ou 2 segments au-dessus de leur entrée",
+          "Dans le pont",
+          "Elles ne décussent pas"
+        ],
+        "answer": 1,
+        "explanation": "Les deutoneurones nociceptifs et thermoceptifs croisent la ligne médiane dès la moelle spinale via la commissure blanche antérieure."
+      },
+      {
+        "q": "Quelle atteinte neurologique observe-t-on lors d'une hémisection droite de la moelle thoracique (syndrome de Brown-Séquard) ?",
+        "options": [
+          "Perte de la sensibilité thermo-algique à droite et tactile fine à gauche",
+          "Perte homolatérale (droite) du tact épicritique/proprioception et perte controlatérale (gauche) thermo-algique",
+          "Perte bilatérale uniquement de la proprioception",
+          "Abolition complète de toute sensibilité uniquement à gauche"
+        ],
+        "answer": 1,
+        "explanation": "La voie lemniscale ne décusse qu'au bulbe (déficit homolatéral) alors que la voie spinothalamique décusse dans la moelle (déficit controlatéral)."
+      },
+      {
+        "q": "Quel mécanorécepteur cutané possède un grand champ récepteur et une adaptation lente (SA-II), sensible à l'étirement de la peau ?",
+        "options": [
+          "Le corpuscule de Meissner",
+          "Le disque de Merkel",
+          "Le corpuscule de Ruffini",
+          "Le corpuscule de Pacini"
+        ],
+        "answer": 2,
+        "explanation": "Les corpuscules de Ruffini sont situés dans le derme profond, ont un grand champ récepteur et une adaptation lente."
+      },
+      {
+        "q": "Quel mécanorécepteur présente la plus haute résolution spatiale pour la lecture du braille grâce à son petit champ récepteur et son adaptation lente (SA-I) ?",
+        "options": [
+          "Le corpuscule de Pacini",
+          "Le disque de Merkel",
+          "Le corpuscule de Ruffini",
+          "Le récepteur du follicule pileux"
+        ],
+        "answer": 1,
+        "explanation": "Les disques de Merkel possèdent un très petit champ récepteur et une adaptation lente, essentiels pour discriminer les formes et textures fines."
+      },
+      {
+        "q": "Quelle est la fréquence de vibration optimale détectée par les corpuscules de Pacini (adaptation très rapide RA-II) ?",
+        "options": [
+          "1 à 5 Hz",
+          "20 à 40 Hz",
+          "200 à 300 Hz",
+          "1 000 à 2 000 Hz"
+        ],
+        "answer": 2,
+        "explanation": "Les corpuscules de Pacini sont spécialisés dans les vibrations haute fréquence autour de 200–300 Hz (contre 30–50 Hz pour Meissner)."
+      },
+      {
+        "q": "Quel canal ionique est principalement responsable de la transduction mécanique dans les mécanorécepteurs cutanés ?",
+        "options": [
+          "TRPV1",
+          "Piezo2",
+          "Nav1.7",
+          "ASIC3"
+        ],
+        "answer": 1,
+        "explanation": "Les canaux mécanosensibles Piezo2 s'ouvrent lors de la déformation membranaire des mécanorécepteurs tactiles et proprioceptifs."
+      },
+      {
+        "q": "Par quel mécanisme la théorie du portillon (Gate Control de Melzack et Wall) explique-t-elle l'antalgie par frottement de la peau ?",
+        "options": [
+          "Les fibres C activent directement le thalamus",
+          "Les fibres Aβ stimulent un interneurone inhibiteur (enképhalinergique) de la substance gélatineuse qui freine la transmission nociceptive",
+          "Les fibres Aδ bloquent les canaux sodiques périphériques",
+          "Les fibres Ia inhibent le cortex moteur"
+        ],
+        "answer": 1,
+        "explanation": "La stimulation tactile (fibres Aβ) recrute des interneurones inhibiteurs de la couche II (substance gélatineuse de Rolando) qui réduisent l'activité des neurones nociceptifs."
+      },
+      {
+        "q": "Quel récepteur thermique est activé par la capsaïcine et des températures nocives supérieures à 43 °C ?",
+        "options": [
+          "TRPM8",
+          "TRPV1",
+          "TRPA1",
+          "Piezo1"
+        ],
+        "answer": 1,
+        "explanation": "TRPV1 est un canal cationique non sélectif activé par la chaleur nociceptive (> 43 °C), l'acidité (H+) et la capsaïcine."
+      },
+      {
+        "q": "Quel récepteur est activé par le menthol et le froid modéré (< 25 °C) ?",
+        "options": [
+          "TRPV1",
+          "TRPM8",
+          "TRPV4",
+          "KCNK2"
+        ],
+        "answer": 1,
+        "explanation": "TRPM8 détecte le refroidissement modéré et est chimiquement activé par le menthol."
+      },
+      {
+        "q": "Quelle structure du tronc cérébral joue un rôle central dans le contrôle descendant inhibiteur de la douleur en projetant vers le raphé magnus ?",
+        "options": [
+          "La substance grise périaqueducale (SGPA)",
+          "Le noyau rouge",
+          "L'olive bulbaire inférieure",
+          "Le colliculus supérieur"
+        ],
+        "answer": 0,
+        "explanation": "La substance grise périaqueducale (SGPA) active les neurones sérotoninergiques du noyau raphé magnus qui inhibent la corne dorsale de la moelle."
+      },
+      {
+        "q": "Quelles fibres afférentes innervent spécifiquement l'organe tendineux de Golgi ?",
+        "options": [
+          "Les fibres Ia",
+          "Les fibres Ib",
+          "Les fibres II",
+          "Les fibres C"
+        ],
+        "answer": 1,
+        "explanation": "L'organe tendineux de Golgi, placé en série avec les fibres musculaires, détecte la tension et est innervé par les fibres myélinisées Ib."
+      },
+      {
+        "q": "Quel noyau thalamique relaie les informations somesthésiques issues de la face (nerf trijumeau V) ?",
+        "options": [
+          "Le noyau ventral postéro-latéral (VPL)",
+          "Le noyau ventral postéro-médian (VPM)",
+          "Le corps genouillé latéral",
+          "Le noyau ventral antérieur"
+        ],
+        "answer": 1,
+        "explanation": "Le VPM reçoit les afférences trigéminales (face), tandis que le VPL reçoit les afférences du tronc et des membres."
+      },
+      {
+        "q": "Quelle caractéristique distingue les fibres nociceptives C des fibres Aδ ?",
+        "options": [
+          "Les fibres C sont fortement myélinisées et rapides",
+          "Les fibres C sont amyéliniques, lentes (0,5–2 m/s) et responsables d'une douleur sourde, diffuse et tardive",
+          "Les fibres C transmettent uniquement le tact léger",
+          "Les fibres C décussent dans le thalamus"
+        ],
+        "answer": 1,
+        "explanation": "Les fibres Aδ (myélinisées) véhiculent la douleur aiguë rapide, tandis que les fibres C (amyéliniques) transmettent la douleur lente et brûlante."
+      },
+      {
+        "q": "Qu'est-ce que l'inhibition latérale dans le système somesthésique ?",
+        "options": [
+          "L'augmentation de la fréquence de décharge des récepteurs voisins",
+          "Le renforcement du contraste spatial grâce à l'inhibition des voies adjacentes au point stimulé par des interneurones",
+          "La suppression de toute perception pendant le mouvement",
+          "L'adaptation complète du récepteur au bout de 10 secondes"
+        ],
+        "answer": 1,
+        "explanation": "L'inhibition latérale accentue la différence d'activité entre le centre stimulé et la périphérie, améliorant la discrimination de deux points."
+      },
+      {
+        "q": "Quel faisceau véhicule les informations proprioceptives inconscientes des membres inférieurs vers le cervelet ?",
+        "options": [
+          "Le faisceau spinocérébelleux dorsal (de Flechsig)",
+          "Le faisceau corticospinal latéral",
+          "Le faisceau spinothalamique antérieur",
+          "Le faisceau vestibulospinal"
+        ],
+        "answer": 0,
+        "explanation": "Le faisceau spinocérébelleux dorsal transmet la proprioception inconsciente des membres inférieurs au cervelet homolatéral."
+      },
+      {
+        "q": "Comment appelle-t-on une douleur déclenchée par un stimulus normalement indolore (comme un effleurement) ?",
+        "options": [
+          "L'hyperalgésie primaire",
+          "L'allodynie",
+          "L'analgésie",
+          "La paresthésie"
+        ],
+        "answer": 1,
+        "explanation": "L'allodynie correspond à une sensation douloureuse provoquée par un stimulus non nociceptif (ex. : frottement d'un vêtement)."
+      },
+      {
+        "q": "Quel neuromédiateur excitateur principal est libéré par les afférences nociceptives primaires dans la corne dorsale, accompagné de substance P ?",
+        "options": [
+          "Le GABA",
+          "La glycine",
+          "Le glutamate",
+          "La dopamine"
+        ],
+        "answer": 2,
+        "explanation": "Les fibres nociceptives libèrent du glutamate (action rapide sur récepteurs AMPA/NMDA) et des neuropeptides comme la substance P et le CGRP."
+      }
     ]
   },
   {
@@ -345,6 +566,227 @@ const DEFAULT_COURSES = [
         options: ["Le NO", "La prostacycline (PGI2)", "L'endothéline", "L'adénosine"],
         answer: 2,
         explanation: "L'endothéline est le plus puissant vasoconstricteur endogène connu."
+      }
+    ,
+      {
+        "q": "Quelle phase du potentiel d'action d'un cardiomyocyte ventriculaire correspond au plateau (phase 2) ?",
+        "options": [
+          "Entrée rapide de Na+ par les canaux Nav1.5",
+          "Équilibre entre l'entrée lente de Ca2+ (canaux de type L) et la sortie de K+",
+          "Sortie massive de Cl-",
+          "Activation exclusive de la pompe Na+/K+-ATPase"
+        ],
+        "answer": 1,
+        "explanation": "Le plateau (phase 2) résulte d'un équilibre entre le courant entrant calcique lent (ICa,L) et les courants sortants potassiques."
+      },
+      {
+        "q": "Quel courant ionique est responsable de la dépolarisation diastolique lente (automatisme) des cellules du nœud sinusal ?",
+        "options": [
+          "Le courant funny (If) activé par l'hyperpolarisation",
+          "Le courant sodique rapide INa",
+          "Le courant potassique IK1",
+          "Le courant chlore ICl"
+        ],
+        "answer": 0,
+        "explanation": "Le courant funny (If, canaux HCN) fait entrer des ions Na+ dès la fin de la repolarisation, déclenchant la pente de dépolarisation spontanée."
+      },
+      {
+        "q": "Quel est l'effet d'une stimulation du nerf vague (parasympathique, acétylcholine sur récepteurs M2) sur le nœud sinusal ?",
+        "options": [
+          "Augmentation de l'AMPc et accélération de la fréquence cardiaque",
+          "Ouverture des canaux potassiques GIRK (IK,ACh), hyperpolarisation et ralentissement de la fréquence cardiaque",
+          "Augmentation massive de l'inotropisme ventriculaire",
+          "Ouverture des canaux calciques de type L"
+        ],
+        "answer": 1,
+        "explanation": "L'acétylcholine active les récepteurs muscariniques M2, ouvrant les canaux K+ (IK,ACh) et diminuant If et ICa,L (effet chronotrope négatif)."
+      },
+      {
+        "q": "À quoi correspond l'intervalle PR sur un électrocardiogramme (ECG) normal ?",
+        "options": [
+          "La repolarisation ventriculaire complète",
+          "Le temps de conduction de l'influx des oreillettes jusqu'aux ventricules (incluant le délai nodal AV)",
+          "La durée de la systole ventriculaire",
+          "La dépolarisation des fibres de Purkinje uniquement"
+        ],
+        "answer": 1,
+        "explanation": "L'intervalle PR (0,12 à 0,20 s) mesure le temps entre le début de la dépolarisation auriculaire (onde P) et le début de la dépolarisation ventriculaire (QRS)."
+      },
+      {
+        "q": "Durant quelle phase du cycle cardiaque les valves auriculo-ventriculaires et sigmoïdes sont-elles toutes fermées alors que la pression ventriculaire chute ?",
+        "options": [
+          "La contraction isovolumétrique",
+          "L'éjection ventriculaire rapide",
+          "La relaxation isovolumétrique",
+          "Le remplissage ventriculaire rapide"
+        ],
+        "answer": 2,
+        "explanation": "En début de diastole, après la fermeture des valves sigmoïdes et avant l'ouverture des valves AV, le ventricule se relâche à volume constant."
+      },
+      {
+        "q": "Comment se calcule la fraction d'éjection ventriculaire gauche (FEVG) normale ?",
+        "options": [
+          "VES / VTD (environ 55 à 70 %)",
+          "VTS / VTD (environ 20 %)",
+          "FC × VTD",
+          "(PAS - PAD) / 3"
+        ],
+        "answer": 0,
+        "explanation": "FEVG = Volume d'Éjection Systolique (VTD - VTS) / Volume Télédiastolique (VTD), normalement supérieure à 55 %."
+      },
+      {
+        "q": "Selon la loi de Frank-Starling, qu'entraîne une augmentation du retour veineux (précharge) ?",
+        "options": [
+          "Une diminution du volume d'éjection systolique",
+          "Un étirement optimal des sarcomères augmentant la sensibilité au Ca2+ et la force de contraction",
+          "Une baisse réflexe de la contractilité",
+          "Une fermeture prématurée de la valve aortique"
+        ],
+        "answer": 1,
+        "explanation": "Plus le ventricule est rempli en télédiastole (précharge), plus les fibres myocardiques s'étirent et développent une force contractile élevée."
+      },
+      {
+        "q": "Comment varie la résistance vasculaire (R) selon la loi de Poiseuille si le rayon (r) d'une artériole est divisé par 2 ?",
+        "options": [
+          "Elle est multipliée par 2",
+          "Elle est multipliée par 4",
+          "Elle est multipliée par 8",
+          "Elle est multipliée par 16"
+        ],
+        "answer": 3,
+        "explanation": "R est inversement proportionnelle à r⁴ (R = 8ηL / πr⁴). Diviser r par 2 multiplie la résistance par 2⁴ = 16."
+      },
+      {
+        "q": "Quelle formule permet d'estimer la pression artérielle moyenne (PAM) au repos ?",
+        "options": [
+          "PAM = (PAS + PAD) / 2",
+          "PAM = PAD + 1/3 × (PAS - PAD)",
+          "PAM = PAS - PAD",
+          "PAM = PAS + 2 × PAD"
+        ],
+        "answer": 1,
+        "explanation": "La diastole durant environ les deux tiers du cycle cardiaque au repos, PAM = PAD + (PAS - PAD)/3 (soit (PAS + 2×PAD)/3)."
+      },
+      {
+        "q": "Quel est l'effet immédiat d'une chute de pression artérielle sur les barorécepteurs sinocarotidiens et aortiques ?",
+        "options": [
+          "Augmentation de leur fréquence de décharge vers le noyau du tractus solitaires",
+          "Diminution de leur fréquence de décharge, levant l'inhibition sur le centre vasomoteur sympathique",
+          "Activation directe du système parasympathique cardiaque",
+          "Vasodilatation artériolaire généralisée"
+        ],
+        "answer": 1,
+        "explanation": "Moins étirés, les barorécepteurs déchargent moins : le tonus sympathique augmente (tachycardie, vasoconstriction) et le tonus vagal diminue."
+      },
+      {
+        "q": "Quel médiateur endothélial puissant provoque une relaxation des cellules musculaires lisses vasculaires via la guanylate cyclase soluble (GMPc) ?",
+        "options": [
+          "L'endothéline-1",
+          "Le monoxyde d'azote (NO)",
+          "L'angiotensine II",
+          "Le thromboxane A2"
+        ],
+        "answer": 1,
+        "explanation": "Le NO synthétisé par la eNOS diffuse vers le muscle lisse, active la guanylate cyclase (GMPc) et entraîne une vasodilatation."
+      },
+      {
+        "q": "Quel facteur favorise la filtration nette de liquide hors du capillaire vers l'interstitium selon l'équation de Starling ?",
+        "options": [
+          "Une augmentation de la pression oncotique plasmatique (πc)",
+          "Une augmentation de la pression hydrostatique capillaire (Pc)",
+          "Une baisse de la perméabilité capillaire",
+          "Une augmentation de la pression hydrostatique interstitielle (Pi)"
+        ],
+        "answer": 1,
+        "explanation": "La pression hydrostatique capillaire (Pc) pousse l'eau hors du capillaire, alors que la pression oncotique plasmatique (πc) la retient."
+      },
+      {
+        "q": "Pourquoi le débit sanguin coronaire ventriculaire gauche est-il maximal pendant la diastole ?",
+        "options": [
+          "Parce que la pression aortique est maximale en diastole",
+          "Parce que la contraction systolique comprime mécaniquement les vaisseaux intramyocardiques du ventricule gauche",
+          "Parce que le nerf vague dilate les coronaires uniquement en diastole",
+          "Parce que le ventricule gauche ne consomme de l'O2 qu'en diastole"
+        ],
+        "answer": 1,
+        "explanation": "En systole, la forte pression intramurale du ventricule gauche écrase les artères coronaires sous-endocardiques ; la perfusion s'effectue donc surtout en diastole."
+      },
+      {
+        "q": "Quel peptide sécrété par les oreillettes en réponse à une distension volémique favorise la natriurèse et la vasodilatation ?",
+        "options": [
+          "La rénine",
+          "Le facteur natriurétique auriculaire (ANP)",
+          "L'aldostérone",
+          "La vasopressine (ADH)"
+        ],
+        "answer": 1,
+        "explanation": "L'ANP augmente le débit de filtration glomérulaire, inhibe la réabsorption de Na+ et freine le système rénine-angiotensine-aldostérone."
+      },
+      {
+        "q": "Quel compartiment vasculaire contient environ 60 à 65 % du volume sanguin total et joue le rôle de réservoir capacitif ?",
+        "options": [
+          "L'aorte et les grosses artères",
+          "Les artérioles",
+          "Les capillaires",
+          "Les veines et veinules systémiques"
+        ],
+        "answer": 3,
+        "explanation": "Les veines ont une compliance très élevée et contiennent près des deux tiers de la volémie totale."
+      },
+      {
+        "q": "Qu'entraîne une augmentation isolée de la postcharge sur la boucle pression-volume du ventricule gauche ?",
+        "options": [
+          "Une diminution du volume télésystolique (VTS) et une hausse du VES",
+          "Une augmentation de la pression d'ouverture aortique, une hausse du VTS et une baisse du VES",
+          "Une diminution de la pression intraventriculaire maximale",
+          "Une disparition de la contraction isovolumétrique"
+        ],
+        "answer": 1,
+        "explanation": "Face à une postcharge plus élevée, le ventricule doit générer plus de pression avant d'éjecter et se vide moins complètement (VTS augmenté)."
+      },
+      {
+        "q": "Quelle structure assure le retard physiologique d'environ 0,1 seconde permettant aux oreillettes de terminer leur contraction avant les ventricules ?",
+        "options": [
+          "Le nœud sino-atrial",
+          "Le nœud atrio-ventriculaire (d'Aschoff-Tawara)",
+          "Le faisceau de His",
+          "Le réseau de Purkinje"
+        ],
+        "answer": 1,
+        "explanation": "La conduction lente dans le nœud atrio-ventriculaire assure le délai nécessaire au remplissage ventriculaire optimal."
+      },
+      {
+        "q": "Quel ion déclenche directement le couplage excitation-contraction en se fixant sur la troponine C dans le cardiomyocyte ?",
+        "options": [
+          "Le sodium (Na+)",
+          "Le potassium (K+)",
+          "Le calcium (Ca2+)",
+          "Le magnésium (Mg2+)"
+        ],
+        "answer": 2,
+        "explanation": "L'entrée de Ca2+ déclenche une libération massive de Ca2+ par le réticulum sarcoplasmique (CICR via RyR2), qui se fixe à la troponine C."
+      },
+      {
+        "q": "Quel est l'effet des récepteurs adrénergiques β1 cardiaques lors d'une activation sympathique ?",
+        "options": [
+          "Effets chronotrope, inotrope, dromotrope et lusitrope positifs",
+          "Effet chronotrope négatif et bronchoconstriction",
+          "Vasoconstriction coronaire directe",
+          "Diminution de l'AMPc intracellulaire"
+        ],
+        "answer": 0,
+        "explanation": "Les récepteurs β1 couplés à Gs augmentent l'AMPc et la PKA, accélérant fréquence (chronotrope +), force (inotrope +), conduction (dromotrope +) et relaxation (lusitrope +)."
+      },
+      {
+        "q": "Que traduit l'onde T sur un tracé ECG normal ?",
+        "options": [
+          "La dépolarisation des oreillettes",
+          "La repolarisation des oreillettes",
+          "La repolarisation des ventricules",
+          "La contraction isovolumétrique"
+        ],
+        "answer": 2,
+        "explanation": "L'onde T correspond à la repolarisation ventriculaire (qui s'effectue de l'épicarde vers l'endocarde)."
       }
     ]
   },
@@ -517,6 +959,227 @@ const DEFAULT_COURSES = [
         ],
         answer: 1,
         explanation: "Le rein synthétise l'EPO (érythropoïèse) et active la vitamine D en calcitriol (↑ calcémie)."
+      }
+    ,
+      {
+        "q": "Quelle est la valeur physiologique normale du débit de filtration glomérulaire (DFG) chez un adulte jeune ?",
+        "options": [
+          "20 à 30 mL/min",
+          "60 à 70 mL/min",
+          "110 à 125 mL/min (environ 180 L/jour)",
+          "600 mL/min"
+        ],
+        "answer": 2,
+        "explanation": "Le DFG normal est d'environ 120 mL/min (pour un débit plasmatique rénal de ~600 mL/min, soit une fraction de filtration de 20 %)."
+      },
+      {
+        "q": "Quelle substance endogène ou exogène sert d'étalon-or pour mesurer exactement le DFG car elle est librement filtrée et ni réabsorbée ni sécrétée ?",
+        "options": [
+          "Le glucose",
+          "L'inuline",
+          "L'acide para-aminohippurique (PAH)",
+          "L'urée"
+        ],
+        "answer": 1,
+        "explanation": "La clairance de l'inuline est strictement égale au DFG. Le PAH, lui, est presque totalement éliminé en un passage et mesure le débit plasmatique rénal."
+      },
+      {
+        "q": "Quelle proportion du sodium et de l'eau filtrés est réabsorbée au niveau du tube contourné proximal (TCP) ?",
+        "options": [
+          "Environ 10 %",
+          "Environ 25 %",
+          "Environ 65 à 70 %",
+          "Environ 99 %"
+        ],
+        "answer": 2,
+        "explanation": "Le TCP assure la réabsorption iso-osmotique massive d'environ 65–70 % du Na+ et de l'eau filtrés, ainsi que de 100 % du glucose et des acides aminés."
+      },
+      {
+        "q": "Quel cotransporteur apical de la branche ascendante large de l'anse de Henlé est la cible des diurétiques de l'anse (furosémide) ?",
+        "options": [
+          "NCC (cotransporteur Na+/Cl-)",
+          "NKCC2 (cotransporteur Na+/K+/2Cl-)",
+          "ENaC (canal sodique épithélial)",
+          "SGLT2 (cotransporteur Na+/glucose)"
+        ],
+        "answer": 1,
+        "explanation": "NKCC2 réabsorbe Na+, K+ et 2 Cl- dans la branche ascendante large (imperméable à l'eau), créant le gradient cortico-papillaire."
+      },
+      {
+        "q": "Pourquoi la branche ascendante de l'anse de Henlé est-elle qualifiée de « segment de dilution » ?",
+        "options": [
+          "Parce qu'elle sécrète activement de l'eau dans la lumière",
+          "Parce qu'elle réabsorbe activement des solutés (NaCl) tout en étant totalement imperméable à l'eau",
+          "Parce qu'elle réabsorbe uniquement de l'urée",
+          "Parce que l'ADH y insère des aquaporines-2"
+        ],
+        "answer": 1,
+        "explanation": "La sortie de NaCl sans sortie d'eau rend l'urine tubulaire hypotonique (diluée) à l'entrée du tube contourné distal."
+      },
+      {
+        "q": "Quel est l'effet d'une constriction sélective de l'artériole efférente glomérulaire (par l'angiotensine II à faible dose) sur le DFG ?",
+        "options": [
+          "Une chute immédiate du DFG",
+          "Une augmentation de la pression hydrostatique glomérulaire qui maintient ou augmente le DFG",
+          "Une diminution de la fraction de filtration",
+          "Un arrêt de la filtration"
+        ],
+        "answer": 1,
+        "explanation": "En freinant la sortie du sang du glomérule, la constriction de l'artériole efférente augmente la pression hydrostatique glomérulaire (Pcg) et préserve le DFG."
+      },
+      {
+        "q": "Quel transporteur de la membrane apicale du tube proximal assure la quasi-totalité de la réabsorption du glucose filtré (90 %) ?",
+        "options": [
+          "SGLT1",
+          "SGLT2",
+          "GLUT4",
+          "ENaC"
+        ],
+        "answer": 1,
+        "explanation": "SGLT2 (faible affinité, haute capacité) réabsorbe 90 % du glucose dans le segment S1 du TCP ; SGLT1 réabsorbe les 10 % restants."
+      },
+      {
+        "q": "Comment agit l'hormone antidiurétique (ADH / vasopressine) sur les cellules principales du tube collecteur ?",
+        "options": [
+          "Elle inhibe la pompe Na+/K+-ATPase",
+          "Elle se fixe sur les récepteurs V2 (Gs/AMPc) et déclenche l'insertion d'aquaporines-2 (AQP2) dans la membrane apicale",
+          "Elle bloque les canaux ENaC",
+          "Elle stimule l'excrétion de bicarbonate"
+        ],
+        "answer": 1,
+        "explanation": "L'ADH via V2 et l'AMPc provoque la translocation des vésicules d'AQP2 à la membrane luminale, permettant la réabsorption d'eau selon le gradient médullaire."
+      },
+      {
+        "q": "Quel est l'effet principal de l'aldostérone sur les cellules principales du tube collecteur cortical ?",
+        "options": [
+          "Stimulation de la synthèse et de l'activité des canaux ENaC et de la Na+/K+-ATPase, favorisant la réabsorption de Na+ et la sécrétion de K+",
+          "Inhibition de la réabsorption de Na+ et rétention de K+",
+          "Insertion d'aquaporines-2",
+          "Blocage de l'anhydrase carbonique"
+        ],
+        "answer": 0,
+        "explanation": "L'aldostérone (récepteur minéralocorticoïde) augmente la réabsorption de Na+ via ENaC et crée une négativité luminale qui favorise la sécrétion de K+ (canaux ROMK) et de H+."
+      },
+      {
+        "q": "Quels sont les trois stimuli majeurs déclenchant la sécrétion de rénine par les cellules juxtaglomérulaires ?",
+        "options": [
+          "Hypervolémie, hypernatrémie et stimulation vagale",
+          "Baisse de pression de perfusion rénale, diminution de la charge en NaCl à la macula densa et stimulation sympathique β1",
+          "Hypertension artérielle, ANP élevé et hypokaliémie",
+          "Alcalose métabolique, hypercalcémie et ADH basse"
+        ],
+        "answer": 1,
+        "explanation": "La rénine est libérée en réponse à une baisse de perfusion rénale, une baisse de NaCl détectée par la macula densa, et l'activation des récepteurs β1-adrénergiques."
+      },
+      {
+        "q": "Comment le rein compense-t-il une acidose respiratoire chronique ?",
+        "options": [
+          "En excrétant massivement des ions HCO3- dans les urines",
+          "En augmentant la sécrétion tubulaire de H+, l'ammoniogenèse (NH4+) et la réabsorption/génération de HCO3-",
+          "En inhibant l'anhydrase carbonique proximale",
+          "En diminuant l'acidité titrable"
+        ],
+        "answer": 1,
+        "explanation": "Face à une hypercapnie, le rein réabsorbe tout le HCO3- filtré et génère de nouveaux HCO3- en excrétant H+ sous forme de NH4+ et d'acidité titrable."
+      },
+      {
+        "q": "Qu'est-ce que le rétrocontrôle tubulo-glomérulaire ?",
+        "options": [
+          "Une augmentation du DFG lorsque le débit de NaCl dans la macula densa augmente",
+          "Une vasoconstriction de l'artériole afférente déclenchée par la macula densa lorsque l'apport distal de NaCl est trop élevé",
+          "Une vasodilatation de l'artériole efférente par l'aldostérone",
+          "Un mécanisme purement nerveux dépendant du nerf vague"
+        ],
+        "answer": 1,
+        "explanation": "Si le DFG augmente trop, la macula densa détecte l'excès de NaCl et libère de l'adénosine/ATP qui contracte l'artériole afférente pour normaliser le DFG."
+      },
+      {
+        "q": "Quelle structure de la barrière de filtration glomérulaire empêche le passage de l'albumine principalement grâce à ses charges négatives ?",
+        "options": [
+          "Les cellules mésangiales extraglomérulaires",
+          "La membrane basale glomérulaire (héparane sulfate) et le glycocalyx des podocytes",
+          "La macula densa",
+          "L'épithélium du tube distal"
+        ],
+        "answer": 1,
+        "explanation": "Les glycoprotéines polyanioniques (chargées négativement) de la membrane basale et des pédicelles repoussent l'albumine, elle-même chargée négativement."
+      },
+      {
+        "q": "Quelle est la clairance rénale d'une substance dont la concentration urinaire est nulle (ex. : glucose chez un sujet sain normoglycémique) ?",
+        "options": [
+          "120 mL/min",
+          "600 mL/min",
+          "0 mL/min",
+          "1 mL/min"
+        ],
+        "answer": 2,
+        "explanation": "Clairance = (U × V) / P. Si la concentration urinaire U = 0 (réabsorption complète), la clairance est nulle."
+      },
+      {
+        "q": "Quel transporteur apical du tube contourné distal (TCD) est inhibé par les diurétiques thiazidiques (hydrochlorothiazide) ?",
+        "options": [
+          "NKCC2",
+          "NCC (cotransporteur Na+/Cl-)",
+          "ENaC",
+          "NHE3"
+        ],
+        "answer": 1,
+        "explanation": "Les thiazidiques bloquent le cotransporteur électroneutre Na+/Cl- (NCC) dans le segment initial du tube contourné distal."
+      },
+      {
+        "q": "Quelle enzyme du tube contourné proximal est indispensable à la réabsorption des bicarbonates (HCO3-) ?",
+        "options": [
+          "La rénine",
+          "L'anhydrase carbonique (membranaire et intracellulaire)",
+          "L'enzyme de conversion de l'angiotensine",
+          "La 1α-hydroxylase"
+        ],
+        "answer": 1,
+        "explanation": "L'anhydrase carbonique catalyse la déshydratation de H2CO3 en CO2 + H2O dans la lumière et sa réhydratation dans la cellule pour régénérer HCO3-."
+      },
+      {
+        "q": "Quelle hormone active est synthétisée par le rein grâce à la 1α-hydroxylase proximale sous l'action de la PTH ?",
+        "options": [
+          "L'érythropoïétine (EPO)",
+          "Le calcitriol (1,25-dihydroxycholécalciférol)",
+          "La calcitonine",
+          "Le cortisol"
+        ],
+        "answer": 1,
+        "explanation": "La PTH stimule la 1α-hydroxylase rénale qui convertit la 25(OH)D en calcitriol actif, augmentant l'absorption intestinale de Ca2+."
+      },
+      {
+        "q": "Quel est l'effet de l'urée dans la médullaire interne du rein ?",
+        "options": [
+          "Elle est totalement imperméable au tube collecteur médullaire même sous ADH",
+          "Elle contribue à près de 50 % de l'hyperosmolarité interstitielle papillaire grâce au recyclage médié par UT-A1/UT-A3 sous ADH",
+          "Elle diminue l'osmolarité médullaire",
+          "Elle bloque la sécrétion de K+"
+        ],
+        "answer": 1,
+        "explanation": "Sous l'effet de l'ADH, les transporteurs UT-A1/A3 permettent la diffusion d'urée dans l'interstitium papillaire, renforçant le pouvoir de concentration des urines."
+      },
+      {
+        "q": "Entre quelles valeurs de pression artérielle moyenne (PAM) le rein maintient-il un DFG quasi constant par autorégulation ?",
+        "options": [
+          "40 à 70 mmHg",
+          "80 à 180 mmHg",
+          "180 à 250 mmHg",
+          "20 à 50 mmHg"
+        ],
+        "answer": 1,
+        "explanation": "Grâce au réflexe myogénique et au rétrocontrôle tubulo-glomérulaire, le débit sanguin rénal et le DFG sont autorégulés entre ~80 et 180 mmHg de PAM."
+      },
+      {
+        "q": "Où sont situées les cellules intercalaires de type A responsables de la sécrétion active de protons H+ (via H+-ATPase et H+/K+-ATPase) ?",
+        "options": [
+          "Dans la branche descendante fine de Henlé",
+          "Dans le tube collecteur",
+          "Dans le glomérule",
+          "Dans le segment S1 du tube proximal"
+        ],
+        "answer": 1,
+        "explanation": "Les cellules intercalaires α (type A) du tube collecteur sécrètent activement H+ dans l'urine et réabsorbent HCO3- via l'échangeur basolatéral AE1."
       }
     ]
   },
@@ -749,6 +1412,227 @@ const DEFAULT_COURSES = [
         ],
         answer: 0,
         explanation: "En remplaçant [HA-] et [A^2-] en fonction de [H2A] et [H3O+] dans F0, on obtient au dénominateur le polynôme [H3O+]² + Ka1[H3O+] + Ka1·Ka2."
+      }
+    ,
+      {
+        "q": "Quelle est la relation entre pKa, pKb et le produit ionique de l'eau pKe à 25 °C pour un couple acide/base conjugué ?",
+        "options": [
+          "pKa - pKb = 14",
+          "pKa + pKb = pKe = 14",
+          "pKa × pKb = 14",
+          "pKa = pKb = 7"
+        ],
+        "answer": 1,
+        "explanation": "Puisque Ka × Kb = Ke = 10⁻¹⁴ à 25 °C, on a toujours pKa + pKb = pKe = 14."
+      },
+      {
+        "q": "Quelle formule donne le pH d'une solution aqueuse d'acide faible HA de concentration C (avec C ≥ 10⁻⁶ M et pKa > 2) ?",
+        "options": [
+          "pH = -log(C)",
+          "pH = 1/2 (pKa - log C)",
+          "pH = 7 + 1/2 (pKa + log C)",
+          "pH = pKa + log(C)"
+        ],
+        "answer": 1,
+        "explanation": "Pour un acide faible peu dissocié, [H3O+] = √(Ka × C), d'où pH = 1/2 (pKa - log C)."
+      },
+      {
+        "q": "Quelle formule donne le pH d'une solution de base faible B de concentration C ?",
+        "options": [
+          "pH = 14 + log(C)",
+          "pH = 1/2 (pKa - log C)",
+          "pH = 7 + 1/2 (pKa + log C)",
+          "pH = pKa - log(C)"
+        ],
+        "answer": 2,
+        "explanation": "Pour une base faible conjuguée d'un acide de pKa, [OH-] = √(Kb × C), soit pH = 7 + 1/2 (pKa + log C)."
+      },
+      {
+        "q": "Comment calcule-t-on le pH d'une solution d'ampholyte (comme HCO3- ou un acide aminé monoaminé-monocarboxylique pur) ?",
+        "options": [
+          "pH = 1/2 (pKa1 + pKa2)",
+          "pH = pKa2 - pKa1",
+          "pH = 7 + 1/2 log(C)",
+          "pH = 1/2 (pKa1 - log C)"
+        ],
+        "answer": 0,
+        "explanation": "Le pH d'un ampholyte pur est indépendant de sa concentration (hors dilutions extrêmes) et vaut la demi-somme des deux pKa encadrants : pH = (pKa1 + pKa2)/2."
+      },
+      {
+        "q": "Dans une solution tampon constituée d'un mélange acide faible HA / base conjuguée A-, comment s'exprime l'équation d'Henderson-Hasselbalch ?",
+        "options": [
+          "pH = pKa + log([HA] / [A-])",
+          "pH = pKa + log([A-] / [HA])",
+          "pH = pKa - log([A-] / [HA])",
+          "pH = 14 - pKa + log([A-] / [HA])"
+        ],
+        "answer": 1,
+        "explanation": "pH = pKa + log([Base] / [Acide]) = pKa + log([A-] / [HA])."
+      },
+      {
+        "q": "À quelle condition le pouvoir tampon β d'un couple acide/base est-il maximal ?",
+        "options": [
+          "Lorsque pH = 7,0",
+          "Lorsque [HA] = 10 × [A-]",
+          "Lorsque pH = pKa (soit [HA] = [A-])",
+          "Lorsque la solution est infiniment diluée"
+        ],
+        "answer": 2,
+        "explanation": "Le pouvoir tampon est maximal lorsque pH = pKa (concentrations égales d'acide et de base) et croît avec la concentration totale du tampon."
+      },
+      {
+        "q": "Quel est l'effet d'une dilution modérée (par exemple par 2 ou par 5) d'une solution tampon concentrée sur son pH ?",
+        "options": [
+          "Le pH augmente de 1 unité",
+          "Le pH diminue de 1 unité",
+          "Le pH reste pratiquement inchangé car le rapport [A-]/[HA] ne varie pas",
+          "Le pH devient égal à 7"
+        ],
+        "answer": 2,
+        "explanation": "La dilution divise [A-] et [HA] par le même facteur ; le rapport [A-]/[HA] reste constant, donc le pH ne varie quasi pas (mais le pouvoir tampon diminue)."
+      },
+      {
+        "q": "Quelle est la valeur physiologique normale du pH du sang artériel humain ?",
+        "options": [
+          "7,00 ± 0,05",
+          "7,20 ± 0,02",
+          "7,40 ± 0,02 (7,38 à 7,42)",
+          "7,60 ± 0,05"
+        ],
+        "answer": 2,
+        "explanation": "Le pH artériel normal est étroitement régulé entre 7,38 et 7,42 (moyenne 7,40)."
+      },
+      {
+        "q": "Dans le système tampon ouvert bicarbonate / CO2 dissous du plasma (pKa = 6,1 à 37 °C), quel est le rapport normal [HCO3-] / [CO2 dissous] à pH 7,40 ?",
+        "options": [
+          "1 / 1",
+          "10 / 1",
+          "20 / 1 (24 mmol/L contre 1,2 mmol/L)",
+          "1 / 20"
+        ],
+        "answer": 2,
+        "explanation": "pH = 6,1 + log(24 / 1,2) = 6,1 + log(20) = 6,1 + 1,3 = 7,40. Ce système est très efficace car il est ouvert (ventilation pulmonaire)."
+      },
+      {
+        "q": "Quel trouble acido-basique présente un pH artériel à 7,26, une PaCO2 à 62 mmHg (N : 35–45) et des HCO3- à 27 mmol/L (N : 22–26) ?",
+        "options": [
+          "Une acidose métabolique non compensée",
+          "Une acidose respiratoire aiguë (ou partiellement compensée)",
+          "Une alcalose respiratoire",
+          "Une alcalose métabolique"
+        ],
+        "answer": 1,
+        "explanation": "Le pH < 7,38 indique une acidémie, et la PaCO2 élevée (> 45 mmHg) montre que l'origine primaire est respiratoire (hypoventilation)."
+      },
+      {
+        "q": "Quel trouble acido-basique correspond à un pH artériel à 7,28, des HCO3- à 14 mmol/L et une PaCO2 à 29 mmHg ?",
+        "options": [
+          "Acidose respiratoire",
+          "Acidose métabolique avec compensation respiratoire (hyperventilation)",
+          "Alcalose métabolique",
+          "Alcalose respiratoire"
+        ],
+        "answer": 1,
+        "explanation": "La baisse primitive des bicarbonates (14 mmol/L) entraîne une acidémie, partiellement compensée par une baisse de la PaCO2 (hyperventilation)."
+      },
+      {
+        "q": "Pour un polyacide triprotique H3PO4 (pKa1 = 2,1 ; pKa2 = 7,2 ; pKa3 = 12,4), quelle espèce prédomine largement à pH = 7,2 ?",
+        "options": [
+          "H3PO4",
+          "Un mélange équimolaire de H2PO4- et HPO4²-",
+          "PO4³- pur",
+          "Uniquement H3O+"
+        ],
+        "answer": 1,
+        "explanation": "À pH = pKa2 = 7,2, les deux espèces du couple H2PO4- / HPO4²- sont à concentrations égales (tampon phosphate intracellulaire et urinaire)."
+      },
+      {
+        "q": "Quelle formule permet de calculer le point isoélectrique (pHi) d'un acide aminé diacide comme l'acide glutamique (pKa1 = 2,2 ; pKaR = 4,3 ; pKa2 = 9,7) ?",
+        "options": [
+          "pHi = (pKa1 + pKa2) / 2 = 5,95",
+          "pHi = (pKa1 + pKaR) / 2 = 3,25",
+          "pHi = (pKaR + pKa2) / 2 = 7,00",
+          "pHi = pKaR = 4,3"
+        ],
+        "answer": 1,
+        "explanation": "Le pHi est la moyenne des deux pKa qui encadrent la forme zwitterionique neutre (ici entre +1/0 à 2,2 et 0/-1 à 4,3, soit 3,25)."
+      },
+      {
+        "q": "Quelle charge globale porte un peptide dont le pHi est de 5,2 lorsqu'il est placé dans un tampon à pH = 8,0 ?",
+        "options": [
+          "Charge globale positive (cation)",
+          "Charge globale nulle",
+          "Charge globale négative (anion)",
+          "Cela dépend uniquement de la température"
+        ],
+        "answer": 2,
+        "explanation": "Lorsque pH > pHi, le milieu est plus basique que le point isoélectrique : les groupements ionisables perdent des H+ et la molécule devient chargée négativement."
+      },
+      {
+        "q": "Lors du titrage d'un acide faible HA par une base forte NaOH, quelle est la relation au point de demi-équivalence ?",
+        "options": [
+          "pH = 7,0",
+          "pH = pKa",
+          "pH = 14 - pKa",
+          "pH = 1/2 (pKa - log C)"
+        ],
+        "answer": 1,
+        "explanation": "À la demi-équivalence, la moitié de HA a été convertie en A-, donc [A-] = [HA] et pH = pKa."
+      },
+      {
+        "q": "Pourquoi le pH au point d'équivalence du titrage d'un acide faible HA par une base forte NaOH est-il supérieur à 7 ?",
+        "options": [
+          "Parce qu'il reste un excès de NaOH",
+          "Parce que l'espèce présente à l'équivalence est la base faible conjuguée A-, qui hydrolyse l'eau en libérant OH-",
+          "Parce que le pKa de l'acide est toujours supérieur à 7",
+          "Parce que l'eau n'est pas ionisée"
+        ],
+        "answer": 1,
+        "explanation": "À l'équivalence, tout HA est transformé en sa base conjuguée faible A- ; la solution a donc un caractère basique (pH > 7)."
+      },
+      {
+        "q": "Quel est le pH d'une solution aqueuse de HCl (acide fort) à 10⁻⁸ mol/L à 25 °C ?",
+        "options": [
+          "pH = 8,00",
+          "pH = 6,00",
+          "pH ≈ 6,98 (légèrement inférieur à 7, jamais basique)",
+          "pH = 7,50"
+        ],
+        "answer": 2,
+        "explanation": "À très faible concentration, l'autoprotolyse de l'eau (10⁻⁷ M de H3O+) ne peut plus être négligée : un acide ne donne jamais un pH > 7."
+      },
+      {
+        "q": "Quelle est la définition d'un acide et d'une base selon Brønsted-Lowry ?",
+        "options": [
+          "Un acide libère OH- et une base libère H+",
+          "Un acide est un donneur de proton H+ et une base est un accepteur de proton H+",
+          "Un acide accepte un doublet d'électrons et une base le donne",
+          "Un acide a toujours un pKa < 0"
+        ],
+        "answer": 1,
+        "explanation": "Selon Brønsted-Lowry, un couple acide/base échange un proton H+ : Acide ⇌ Base + H+."
+      },
+      {
+        "q": "Quelle formule donne le coefficient de dissociation α d'un acide faible selon la loi de dilution d'Ostwald (lorsque α << 1) ?",
+        "options": [
+          "α = √(Ka / C)",
+          "α = Ka × C",
+          "α = C / Ka",
+          "α = 1 - Ka"
+        ],
+        "answer": 0,
+        "explanation": "Ka = Cα² / (1 - α) ≈ Cα², d'où α = √(Ka / C) : plus on dilue un acide faible (C diminue), plus son taux de dissociation α augmente."
+      },
+      {
+        "q": "Quelle espèce ampholyte possède à la fois un caractère acide et un caractère basique en solution aqueuse ?",
+        "options": [
+          "L'ion chlorure Cl-",
+          "L'ion hydrogénocarbonate HCO3-",
+          "L'ion sodium Na+",
+          "L'ion nitrate NO3-"
+        ],
+        "answer": 1,
+        "explanation": "HCO3- peut capter un proton (donnant H2CO3) ou céder un proton (donnant CO3²-) : c'est un ampholyte."
       }
     ]
   }
