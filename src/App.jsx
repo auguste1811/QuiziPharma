@@ -910,8 +910,7 @@ ${courseText.slice(0, 35000)}`;
             generationConfig: {
               responseMimeType: "application/json",
               maxOutputTokens: 8192,
-              temperature: 0.4,
-              thinkingConfig: { thinkingBudget: 0 }
+              temperature: 0.4
             },
             safetySettings: [
               { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" },
