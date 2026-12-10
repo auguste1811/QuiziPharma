@@ -945,9 +945,6 @@ ${courseText.slice(0, 35000)}`;
               { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" }
             ]
           });
-      if (!res.ok || data.error) {
-        throw new Error(data.error?.message || `Erreur API (${res.status})`);
-      }
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!rawText) {
         const reason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "INCONNUE";
