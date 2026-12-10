@@ -904,12 +904,34 @@ Note : "answer" est l'index (0, 1, 2 ou 3) de la bonne réponse dans "options". 
 COURS :
 ${courseText.slice(0, targetQuestionCount)}`;
 
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+      
+      const callGeminiWithFallback = async (payload) => {
+        const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3-flash-preview"];
+        let lastError = null;
+        for (const model of models) {
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              }
+            );
+            const json = await res.json();
+            if (res.ok && !json.error) return json;
+            lastError = json.error?.message || `Erreur HTTP ${res.status}`;
+            if (res.status === 503 || res.status === 429 || /high demand|overloaded|quota/i.test(lastError)) {
+              await new Promise((r) => setTimeout(r, 1500));
+              continue;
+            }
+            break;
+          }
+        }
+        throw new Error(lastError || "Serveurs Gemini temporairement saturés, réessaie dans quelques secondes.");
+      };
+
+      const data = await callGeminiWithFallback({
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: {
               responseMimeType: "application/json",
@@ -922,11 +944,7 @@ ${courseText.slice(0, targetQuestionCount)}`;
               { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
               { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" }
             ]
-          })
-        }
-      );
-
-      const data = await res.json();
+          });
       if (!res.ok || data.error) {
         throw new Error(data.error?.message || `Erreur API (${res.status})`);
       }
