@@ -1652,13 +1652,98 @@ export default function App() {
   const [board, setBoard] = useState([]);
   const [filter, setFilter] = useState('all');
 
+  // Création & Fiches
   const [newTitle, setNewTitle] = useState('');
+  const [newSubject, setNewSubject] = useState('Physiologie');
   const [courseText, setCourseText] = useState('');
   const [pdfName, setPdfName] = useState('');
+  const [questionLength, setQuestionLength] = useState('auto'); // 'auto' | '20' | '40' | '70'
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState('');
+  const [studySheet, setStudySheet] = useState(null);
+  const [generatingSheet, setGeneratingSheet] = useState(false);
 
-  const allCourses = [...DEFAULT_COURSES, ...customCourses];
+  // Modes révision, examen, erreurs & progression
+  const [quizMode, setQuizMode] = useState('training'); // 'training' | 'exam'
+  const [examGrading, setExamGrading] = useState('standard'); // 'standard' | 'negative'
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [userAnswers, setUserAnswers] = useState({});
+  const [wrongQuestions, setWrongQuestions] = useState([]);
+  const [isRetryErrors, setIsRetryErrors] = useState(false);
+
+  // Aide IA approfondie ("Pourquoi j'ai faux ?")
+  const [deepExplain, setDeepExplain] = useState('');
+  const [loadingExplain, setLoadingExplain] = useState(false);
+
+  // Organisation, recherche, enrichissement & stats locales
+  const [searchQuery, setSearchQuery] = useState('');
+  const [subjectFilter, setSubjectFilter] = useState('Toutes');
+  const [enrichingId, setEnrichingId] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
+  const [savedSession, setSavedSession] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('quizipharma_saved_session') || 'null');
+    } catch {
+      return null;
+    }
+  });
+  const [masteryStats, setMasteryStats] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('quizipharma_mastery') || '{}');
+    } catch {
+      return {};
+    }
+  });
+
+  const SUBJECTS = ['Toutes', 'Physiologie', 'Chimie Organique', 'Pharmacologie', 'Biophysique', 'Général'];
+
+  const inferSubject = (c) => {
+    if (c.subject) return c.subject;
+    const t = `${c.title} ${c.tag || ''}`.toLowerCase();
+    if (t.includes('chimie') || t.includes('acide') || t.includes('base') || t.includes('ampholyte')) return 'Chimie Organique';
+    if (t.includes('physio') || t.includes('rénale') || t.includes('cardio') || t.includes('somesth')) return 'Physiologie';
+    if (t.includes('pharma') || t.includes('médicament') || t.includes('cinétique')) return 'Pharmacologie';
+    if (t.includes('biophys') || t.includes('optique') || t.includes('radio')) return 'Biophysique';
+    return 'Général';
+  };
+
+  const allCourses = [...DEFAULT_COURSES, ...customCourses].map((c) => ({
+    ...c,
+    subject: inferSubject(c)
+  }));
+
+  const filteredCourses = allCourses.filter((c) => {
+    const matchSubject = subjectFilter === 'Toutes' || c.subject === subjectFilter;
+    const q = searchQuery.trim().toLowerCase();
+    const matchSearch = !q || c.title.toLowerCase().includes(q) || (c.desc || '').toLowerCase().includes(q) || (c.tag || '').toLowerCase().includes(q);
+    return matchSubject && matchSearch;
+  });
+
+  const callGeminiWithFallback = async (payload) => {
+    const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3-flash-preview"];
+    let lastError = null;
+    for (const model of models) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }
+        );
+        const json = await res.json();
+        if (res.ok && !json.error) return json;
+        lastError = json.error?.message || `Erreur HTTP ${res.status}`;
+        if (res.status === 503 || res.status === 429 || /high demand|overloaded|quota/i.test(lastError)) {
+          await new Promise((r) => setTimeout(r, 1500));
+          continue;
+        }
+        break;
+      }
+    }
+    throw new Error(lastError || "Serveurs Gemini temporairement saturés, réessaie dans quelques secondes.");
+  };
 
   const loadCustomCourses = async () => {
     const { data } = await supabase
@@ -1667,19 +1752,41 @@ export default function App() {
       .order('created_at', { ascending: false });
 
     if (data) {
-      const formatted = data.map((item) => ({
-        id: `custom_${item.id}`,
-        dbId: item.id,
-        title: item.title,
-        tag: `Ajouté par ${item.author}`,
-        desc: 'Quiz généré automatiquement à partir du cours importé.',
-        color: '#8b5cf6',
-        bgLight: '#f5f3ff',
-        icon: '📄',
-        isCustom: true,
-        questions: item.questions
-      }));
+      const formatted = data.map((item) => {
+        const rawAuthor = item.author || 'Étudiant';
+        const parts = rawAuthor.split(' • ');
+        const authorName = parts[0];
+        const parsedSubject = parts[1] || null;
+        return {
+          id: `custom_${item.id}`,
+          dbId: item.id,
+          title: item.title,
+          subject: parsedSubject,
+          tag: `Ajouté par ${authorName}${parsedSubject ? ' • ' + parsedSubject : ''}`,
+          desc: 'Quiz généré automatiquement à partir du cours importé.',
+          color: '#8b5cf6',
+          bgLight: '#f5f3ff',
+          icon: '📄',
+          isCustom: true,
+          questions: item.questions
+        };
+      });
       setCustomCourses(formatted);
+
+      const params = new URLSearchParams(window.location.search);
+      const sharedId = params.get('quiz');
+      if (sharedId) {
+        const found = [...DEFAULT_COURSES, ...formatted].find((c) => c.id === sharedId);
+        if (found) {
+          setCourse(found);
+          setQIndex(0);
+          setPicked(null);
+          setScore(0);
+          setUserAnswers({});
+          setWrongQuestions([]);
+          setView('quiz');
+        }
+      }
     }
   };
 
@@ -1697,6 +1804,42 @@ export default function App() {
   useEffect(() => {
     loadBoard();
   }, [filter]);
+
+  useEffect(() => {
+    if (view === 'quiz' && course && !isRetryErrors) {
+      const payload = {
+        course,
+        qIndex,
+        score,
+        userAnswers,
+        wrongQuestions,
+        quizMode,
+        examGrading,
+        timeLeft,
+        savedAt: Date.now()
+      };
+      localStorage.setItem('quizipharma_saved_session', JSON.stringify(payload));
+      setSavedSession(payload);
+    }
+  }, [view, course, qIndex, score, userAnswers, wrongQuestions, quizMode, examGrading, timeLeft, isRetryErrors]);
+
+  useEffect(() => {
+    if (view !== 'quiz' || quizMode !== 'exam' || !course) return;
+    if (timeLeft <= 0) {
+      finishExam();
+      return;
+    }
+    const timer = setInterval(() => {
+      setTimeLeft((t) => (t > 0 ? t - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [view, quizMode, timeLeft, course]);
+
+  const formatTimer = (sec) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
 
   const handleDeleteCourse = async (e, c) => {
     e.stopPropagation();
@@ -1716,6 +1859,97 @@ export default function App() {
     setCustomCourses((prev) => prev.filter((item) => item.id !== c.id));
     if (filter === c.id) setFilter('all');
     loadBoard();
+  };
+
+  const handleCopyShareLink = (e, c) => {
+    e.stopPropagation();
+    const url = `${window.location.origin}${window.location.pathname}?quiz=${encodeURIComponent(c.id)}`;
+    navigator.clipboard.writeText(url);
+    setCopiedId(c.id);
+    setTimeout(() => setCopiedId(null), 2500);
+  };
+
+  const handleEnrichCourse = async (e, c) => {
+    e.stopPropagation();
+    if (!GEMINI_API_KEY) {
+      alert("Clé API Gemini manquante.");
+      return;
+    }
+    setEnrichingId(c.id);
+    try {
+      const existingTitles = c.questions.slice(0, 35).map((q) => q.q).join('\n- ');
+      const prompt = `Tu es un professeur de faculté de pharmacie/médecine. Génère 20 NOUVELLES questions de QCM difficiles et précises sur le thème "${c.title}" (${c.subject || 'Sciences pharmaceutiques'}).
+IMPORTANT : Ne répète AUCUNE des questions déjà existantes ci-dessous :
+- ${existingTitles}
+
+Réponds UNIQUEMENT avec un tableau JSON valide respectant strictement cette structure :
+[
+  {
+    "q": "Intitulé clair de la question ?",
+    "options": ["Choix A", "Choix B", "Choix C", "Choix D"],
+    "answer": 0,
+    "explanation": "Explication concise de la bonne réponse."
+  }
+]`;
+
+      const data = await callGeminiWithFallback({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          maxOutputTokens: 12000,
+          temperature: 0.5
+        },
+        safetySettings: [
+          { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" }
+        ]
+      });
+
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parsed = JSON.parse(rawText);
+      if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("Réponse vide");
+
+      const shuffledNew = parsed.slice(0, 20).map((item) => {
+        if (!Array.isArray(item.options) || typeof item.answer !== "number") return item;
+        const correctText = item.options[item.answer];
+        const shuffled = [...item.options];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return { ...item, options: shuffled, answer: shuffled.indexOf(correctText) };
+      });
+
+      const updatedQuestions = [...c.questions, ...shuffledNew];
+
+      if (c.isCustom && c.dbId) {
+        const { error } = await supabase
+          .from('custom_courses')
+          .update({ questions: updatedQuestions })
+          .eq('id', c.dbId);
+        if (error) throw error;
+        setCustomCourses((prev) =>
+          prev.map((item) => (item.id === c.id ? { ...item, questions: updatedQuestions } : item))
+        );
+      } else {
+        setCustomCourses((prev) => {
+          const exists = prev.find((x) => x.id === c.id);
+          if (exists) {
+            return prev.map((x) => (x.id === c.id ? { ...x, questions: updatedQuestions } : x));
+          }
+          return prev;
+        });
+        const idx = DEFAULT_COURSES.findIndex((x) => x.id === c.id);
+        if (idx !== -1) DEFAULT_COURSES[idx].questions = updatedQuestions;
+      }
+      alert(`+${shuffledNew.length} nouvelles questions ajoutées à "${c.title}" !`);
+    } catch (err) {
+      alert("Erreur lors de l'ajout de questions : " + err.message);
+    } finally {
+      setEnrichingId(null);
+    }
   };
 
   const handlePdfUpload = async (e) => {
@@ -1749,6 +1983,55 @@ export default function App() {
     }
   };
 
+  const handleGenerateStudySheet = async () => {
+    if (!newTitle.trim() || courseText.trim().length < 150) {
+      setGenError("Ajoute un titre et un contenu de cours suffisant pour générer la fiche de synthèse.");
+      return;
+    }
+    if (!GEMINI_API_KEY) {
+      setGenError("Clé API Gemini manquante.");
+      return;
+    }
+    setGeneratingSheet(true);
+    setGenError('');
+    try {
+      const prompt = `Tu es un professeur de faculté de pharmacie/médecine. À partir du cours ci-dessous intitulé "${newTitle.trim()}", rédige une FICHE DE SYNTHÈSE ULTRA-CLAIRE pour réviser les partiels.
+Structure la réponse en JSON valide strictement sous cette forme :
+{
+  "title": "Titre de la fiche",
+  "summary": "Résumé essentiel en 3-4 phrases",
+  "keyPoints": ["Notion clé 1 détaillée", "Notion clé 2 détaillée", "..."],
+  "formulasAndDefinitions": ["Formule ou définition 1", "..."],
+  "examTraps": ["Piège fréquent au concours 1", "Piège fréquent 2", "..."],
+  "flashcards": [
+    { "front": "Question rapide / Terme", "back": "Réponse précise" }
+  ]
+}
+Génère au moins 8 notions clés, 5 pièges d'examen et 10 flashcards.
+
+COURS :
+${courseText.slice(0, 35000)}`;
+
+      const data = await callGeminiWithFallback({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          maxOutputTokens: 12000,
+          temperature: 0.3
+        }
+      });
+
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parsed = JSON.parse(rawText);
+      setStudySheet(parsed);
+      setView('sheet');
+    } catch (err) {
+      setGenError("Erreur lors de la génération de la fiche : " + err.message);
+    } finally {
+      setGeneratingSheet(false);
+    }
+  };
+
   const handleGenerateQuiz = async (e) => {
     e.preventDefault();
     if (!pseudo.trim()) {
@@ -1769,11 +2052,17 @@ export default function App() {
     setGenError('');
 
     try {
-      
       const courseLen = (courseText || "").trim().length;
-      const targetQuestionCount = courseLen > 12000 ? 70 : courseLen > 6000 ? 55 : 40;
+      const targetQuestionCount =
+        questionLength !== 'auto'
+          ? parseInt(questionLength, 10)
+          : courseLen > 12000
+          ? 70
+          : courseLen > 6000
+          ? 55
+          : 40;
 
-      const prompt = `Tu es un professeur de faculté de pharmacie/médecine. À partir du cours ci-dessous, génère exactement ${targetQuestionCount} questions (minimum 40) de QCM difficiles et précises pour réviser un examen.
+      const prompt = `Tu es un professeur de faculté de pharmacie/médecine. À partir du cours ci-dessous, génère exactement ${targetQuestionCount} questions de QCM difficiles et précises pour réviser un examen.
 Réponds UNIQUEMENT avec un tableau JSON valide (sans markdown, sans texte autour) respectant strictement cette structure :
 [
   {
@@ -1788,47 +2077,21 @@ Note : "answer" est l'index (0, 1, 2 ou 3) de la bonne réponse dans "options". 
 COURS :
 ${courseText.slice(0, 35000)}`;
 
-      
-      const callGeminiWithFallback = async (payload) => {
-        const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3-flash-preview"];
-        let lastError = null;
-        for (const model of models) {
-          for (let attempt = 0; attempt < 2; attempt++) {
-            const res = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`,
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-              }
-            );
-            const json = await res.json();
-            if (res.ok && !json.error) return json;
-            lastError = json.error?.message || `Erreur HTTP ${res.status}`;
-            if (res.status === 503 || res.status === 429 || /high demand|overloaded|quota/i.test(lastError)) {
-              await new Promise((r) => setTimeout(r, 1500));
-              continue;
-            }
-            break;
-          }
-        }
-        throw new Error(lastError || "Serveurs Gemini temporairement saturés, réessaie dans quelques secondes.");
-      };
-
       const data = await callGeminiWithFallback({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              maxOutputTokens: 16384,
-              temperature: 0.4
-            },
-            safetySettings: [
-              { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" },
-              { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
-              { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
-              { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" }
-            ]
-          });
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          maxOutputTokens: 16384,
+          temperature: 0.4
+        },
+        safetySettings: [
+          { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" }
+        ]
+      });
+
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!rawText) {
         const reason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "INCONNUE";
@@ -1855,11 +2118,13 @@ ${courseText.slice(0, 35000)}`;
         };
       });
 
+      const authorWithSubject = `${pseudo.trim()} • ${newSubject}`;
+
       const { data: inserted, error: dbError } = await supabase
         .from('custom_courses')
         .insert([{
           title: newTitle.trim(),
-          author: pseudo.trim(),
+          author: authorWithSubject,
           questions: shuffledQuestions
         }])
         .select()
@@ -1871,7 +2136,8 @@ ${courseText.slice(0, 35000)}`;
         id: `custom_${inserted.id}`,
         dbId: inserted.id,
         title: inserted.title,
-        tag: `Ajouté par ${inserted.author}`,
+        subject: newSubject,
+        tag: `Ajouté par ${pseudo.trim()} • ${newSubject}`,
         desc: 'Quiz généré automatiquement à partir du cours importé.',
         color: '#8b5cf6',
         bgLight: '#f5f3ff',
@@ -1892,43 +2158,181 @@ ${courseText.slice(0, 35000)}`;
     }
   };
 
-  const startQuiz = (c) => {
+  const recordMastery = (courseId, finalScore, total) => {
+    const pct = Math.round((finalScore / total) * 100);
+    setMasteryStats((prev) => {
+      const existing = prev[courseId] || { bestPct: 0, attempts: 0 };
+      const updated = {
+        ...prev,
+        [courseId]: {
+          bestPct: Math.max(existing.bestPct, pct),
+          attempts: existing.attempts + 1,
+          lastScore: `${finalScore}/${total}`
+        }
+      };
+      localStorage.setItem('quizipharma_mastery', JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const startQuiz = (c, options = {}) => {
     if (!pseudo.trim()) {
       setPseudoError(true);
       return;
     }
     setPseudoError(false);
     localStorage.setItem('quiz_pseudo', pseudo.trim());
+
+    const mode = options.mode || quizMode;
+    const retryMode = Boolean(options.isRetry);
+
     setCourse(c);
     setQIndex(0);
     setPicked(null);
     setScore(0);
+    setUserAnswers({});
+    setWrongQuestions([]);
+    setDeepExplain('');
+    setIsRetryErrors(retryMode);
+    if (mode === 'exam') {
+      setTimeLeft(c.questions.length * 60);
+    }
     setView('quiz');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const resumeSavedQuiz = () => {
+    if (!savedSession || !savedSession.course) return;
+    setCourse(savedSession.course);
+    setQIndex(savedSession.qIndex || 0);
+    setScore(savedSession.score || 0);
+    setUserAnswers(savedSession.userAnswers || {});
+    setWrongQuestions(savedSession.wrongQuestions || []);
+    setQuizMode(savedSession.quizMode || 'training');
+    setExamGrading(savedSession.examGrading || 'standard');
+    setTimeLeft(savedSession.timeLeft || 600);
+    setPicked(null);
+    setDeepExplain('');
+    setIsRetryErrors(false);
+    setView('quiz');
+  };
+
   const answerQuestion = (idx) => {
+    if (quizMode === 'exam') {
+      setUserAnswers((prev) => ({ ...prev, [qIndex]: idx }));
+      setPicked(idx);
+      return;
+    }
     if (picked !== null) return;
     setPicked(idx);
-    if (idx === course.questions[qIndex].answer) {
+    setDeepExplain('');
+    const currentQ = course.questions[qIndex];
+    setUserAnswers((prev) => ({ ...prev, [qIndex]: idx }));
+    if (idx === currentQ.answer) {
       setScore((s) => s + 1);
+    } else {
+      setWrongQuestions((prev) => [...prev, currentQ]);
     }
   };
 
+  const askDeepExplanation = async () => {
+    if (!course || picked === null || !GEMINI_API_KEY) return;
+    setLoadingExplain(true);
+    try {
+      const qObj = course.questions[qIndex];
+      const prompt = `Tu es un tuteur de pharmacie/médecine bienveillant. L'étudiant a répondu "${qObj.options[picked]}" à la question :
+"${qObj.q}"
+Alors que la bonne réponse est : "${qObj.options[qObj.answer]}".
+Explication de base : ${qObj.explanation}
+
+Explique en 4-5 lignes maximum :
+1) Pourquoi la réponse choisie est un piège classique,
+2) Un moyen mnémotechnique simple pour ne plus jamais se tromper.`;
+
+      const data = await callGeminiWithFallback({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { maxOutputTokens: 600, temperature: 0.5 }
+      });
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Impossible de générer l'astuce.";
+      setDeepExplain(text);
+    } catch (err) {
+      setDeepExplain("Erreur : " + err.message);
+    } finally {
+      setLoadingExplain(false);
+    }
+  };
+
+  const finishExam = async () => {
+    if (!course) return;
+    let rawCorrect = 0;
+    let rawWrong = 0;
+    const missed = [];
+
+    course.questions.forEach((q, idx) => {
+      const ans = userAnswers[idx];
+      if (ans === q.answer) {
+        rawCorrect += 1;
+      } else {
+        missed.push(q);
+        if (ans !== undefined) rawWrong += 1;
+      }
+    });
+
+    const computedScore =
+      examGrading === 'negative'
+        ? Math.max(0, Math.round((rawCorrect - rawWrong * 0.5) * 10) / 10)
+        : rawCorrect;
+
+    setScore(computedScore);
+    setWrongQuestions(missed);
+    localStorage.removeItem('quizipharma_saved_session');
+    setSavedSession(null);
+    recordMastery(course.id, Math.round(computedScore), course.questions.length);
+    setView('result');
+
+    await supabase.from('scores').insert([{
+      pseudo: pseudo.trim(),
+      course_id: course.id,
+      course_title: `${course.title} (Examen)`,
+      score: Math.round(computedScore),
+      total: course.questions.length
+    }]);
+    loadBoard();
+  };
+
   const nextQuestion = async () => {
+    if (quizMode === 'exam') {
+      if (qIndex + 1 < course.questions.length) {
+        const nextIdx = qIndex + 1;
+        setQIndex(nextIdx);
+        setPicked(userAnswers[nextIdx] !== undefined ? userAnswers[nextIdx] : null);
+      } else {
+        await finishExam();
+      }
+      return;
+    }
+
     if (qIndex + 1 < course.questions.length) {
       setQIndex((i) => i + 1);
       setPicked(null);
+      setDeepExplain('');
     } else {
+      localStorage.removeItem('quizipharma_saved_session');
+      setSavedSession(null);
+      if (!isRetryErrors) {
+        recordMastery(course.id, score, course.questions.length);
+      }
       setView('result');
-      await supabase.from('scores').insert([{
-        pseudo: pseudo.trim(),
-        course_id: course.id,
-        course_title: course.title,
-        score,
-        total: course.questions.length
-      }]);
-      loadBoard();
+      if (!isRetryErrors) {
+        await supabase.from('scores').insert([{
+          pseudo: pseudo.trim(),
+          course_id: course.id,
+          course_title: course.title,
+          score,
+          total: course.questions.length
+        }]);
+        loadBoard();
+      }
     }
   };
 
@@ -1975,22 +2379,122 @@ ${courseText.slice(0, 35000)}`;
       <main className="container">
         {view === 'home' && (
           <div className="home-layout">
+            {savedSession && savedSession.course && (
+              <div
+                style={{
+                  background: '#fefce8',
+                  border: '1px solid #fde047',
+                  borderRadius: 14,
+                  padding: '14px 18px',
+                  marginBottom: 18,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 12
+                }}
+              >
+                <div>
+                  <strong>⏸️ Quiz en pause : {savedSession.course.title}</strong>
+                  <div style={{ fontSize: 13, color: '#713f12' }}>
+                    Question {savedSession.qIndex + 1} sur {savedSession.course.questions.length} • Score actuel : {savedSession.score}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button
+                    className="btn-ghost"
+                    onClick={() => {
+                      localStorage.removeItem('quizipharma_saved_session');
+                      setSavedSession(null);
+                    }}
+                  >
+                    Ignorer
+                  </button>
+                  <button
+                    className="btn-start"
+                    style={{ background: '#ca8a04' }}
+                    onClick={resumeSavedQuiz}
+                  >
+                    Reprendre à la Q{savedSession.qIndex + 1} →
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className={`pseudo-card ${pseudoError ? 'error-border' : ''}`}>
               <div className="pseudo-header">
                 <span className="step-badge">Étape 1</span>
-                <label htmlFor="pseudo-input">Entre ton pseudo pour jouer ou ajouter un cours</label>
+                <label htmlFor="pseudo-input">Entre ton pseudo & choisis ton mode</label>
               </div>
-              <input
-                id="pseudo-input"
-                type="text"
-                placeholder="Ex : Marie_P2, Pharma87..."
-                value={pseudo}
-                onChange={(e) => {
-                  setPseudo(e.target.value);
-                  if (e.target.value.trim()) setPseudoError(false);
-                }}
-                maxLength={22}
-              />
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+                <input
+                  id="pseudo-input"
+                  type="text"
+                  placeholder="Ex : Marie_P2, Pharma87..."
+                  value={pseudo}
+                  onChange={(e) => {
+                    setPseudo(e.target.value);
+                    if (e.target.value.trim()) setPseudoError(false);
+                  }}
+                  maxLength={22}
+                />
+
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => setQuizMode('training')}
+                    style={{
+                      padding: '10px 14px',
+                      borderRadius: 10,
+                      border: quizMode === 'training' ? '2px solid #6366f1' : '1px solid #e2e8f0',
+                      background: quizMode === 'training' ? '#eef2ff' : '#fff',
+                      color: quizMode === 'training' ? '#4338ca' : '#475569',
+                      fontWeight: 600,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    🎯 Entraînement (corrigé direct)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQuizMode('exam')}
+                    style={{
+                      padding: '10px 14px',
+                      borderRadius: 10,
+                      border: quizMode === 'exam' ? '2px solid #dc2626' : '1px solid #e2e8f0',
+                      background: quizMode === 'exam' ? '#fef2f2' : '#fff',
+                      color: quizMode === 'exam' ? '#b91c1c' : '#475569',
+                      fontWeight: 600,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    ⏱️ Mode Examen (chrono + note /20)
+                  </button>
+                </div>
+              </div>
+
+              {quizMode === 'exam' && (
+                <div style={{ marginTop: 12, fontSize: 13, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span style={{ fontWeight: 600, color: '#991b1b' }}>Barème concours :</span>
+                  <label style={{ cursor: 'pointer' }}>
+                    <input
+                      type="radio"
+                      checked={examGrading === 'standard'}
+                      onChange={() => setExamGrading('standard')}
+                    />{' '}
+                    Classique (+1 / 0)
+                  </label>
+                  <label style={{ cursor: 'pointer' }}>
+                    <input
+                      type="radio"
+                      checked={examGrading === 'negative'}
+                      onChange={() => setExamGrading('negative')}
+                    />{' '}
+                    Points négatifs (+1 / -0,5 par erreur)
+                  </label>
+                </div>
+              )}
+
               {pseudoError && (
                 <p className="error-msg">⚠️ Indique un pseudo ci-dessus avant de continuer.</p>
               )}
@@ -1999,54 +2503,138 @@ ${courseText.slice(0, 35000)}`;
             <div className="section-header-row">
               <div className="section-title" style={{ marginBottom: 0 }}>
                 <span className="step-badge">Étape 2</span>
-                <h2>Choisis un quiz ({allCourses.length} disponibles)</h2>
+                <h2>Choisis un quiz ({filteredCourses.length} disponibles)</h2>
               </div>
               <button className="btn-outline-purple" onClick={() => {
                 if (!pseudo.trim()) return setPseudoError(true);
                 setView('create');
               }}>
-                ✨ Générer un quiz depuis mon PDF
+                ✨ Générer QCM ou Fiche depuis mon PDF
               </button>
             </div>
 
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}>
+              <input
+                type="text"
+                placeholder="🔍 Rechercher un chapitre, un thème (ex : Rénale, Acides, Cardio...)"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  borderRadius: 10,
+                  border: '1px solid #cbd5e1',
+                  fontSize: 14
+                }}
+              />
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {SUBJECTS.map((subj) => (
+                  <button
+                    key={subj}
+                    onClick={() => setSubjectFilter(subj)}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: 999,
+                      border: 'none',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      background: subjectFilter === subj ? '#4f46e5' : '#e2e8f0',
+                      color: subjectFilter === subj ? '#fff' : '#334155'
+                    }}
+                  >
+                    {subj}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="courses-grid">
-              {allCourses.map((c) => (
-                <div key={c.id} className="course-card">
-                  <div className="course-top">
-                    <span className="course-icon" style={{ background: c.bgLight, color: c.color }}>
-                      {c.icon}
-                    </span>
-                    <div className="course-top-right">
-                      <span className="course-tag" style={{ color: c.color, background: c.bgLight }}>
-                        {c.tag}
+              {filteredCourses.map((c) => {
+                const stat = masteryStats[c.id];
+                return (
+                  <div key={c.id} className="course-card">
+                    <div className="course-top">
+                      <span className="course-icon" style={{ background: c.bgLight, color: c.color }}>
+                        {c.icon}
                       </span>
-                      {c.isCustom && (
+                      <div className="course-top-right">
+                        <span className="course-tag" style={{ color: c.color, background: c.bgLight }}>
+                          {c.tag}
+                        </span>
                         <button
                           className="btn-delete"
-                          title="Supprimer ce quiz"
-                          onClick={(e) => handleDeleteCourse(e, c)}
+                          title="Copier le lien de partage"
+                          onClick={(e) => handleCopyShareLink(e, c)}
                         >
-                          🗑️
+                          {copiedId === c.id ? '✅' : '🔗'}
                         </button>
-                      )}
+                        {c.isCustom && (
+                          <button
+                            className="btn-delete"
+                            title="Supprimer ce quiz"
+                            onClick={(e) => handleDeleteCourse(e, c)}
+                          >
+                            🗑️
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <h3>{c.title}</h3>
+                    <p className="course-desc">{c.desc}</p>
+
+                    {stat && (
+                      <div style={{ marginBottom: 12 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#475569', marginBottom: 4 }}>
+                          <span>Meilleur score : <strong>{stat.bestPct}%</strong> ({stat.lastScore})</span>
+                          <span>{stat.attempts} essai{stat.attempts > 1 ? 's' : ''}</span>
+                        </div>
+                        <div style={{ height: 6, background: '#e2e8f0', borderRadius: 999, overflow: 'hidden' }}>
+                          <div
+                            style={{
+                              width: `${stat.bestPct}%`,
+                              height: '100%',
+                              background: stat.bestPct >= 80 ? '#10b981' : stat.bestPct >= 50 ? '#3b82f6' : '#f59e0b'
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="course-footer" style={{ flexWrap: 'wrap', gap: 8 }}>
+                      <span className="q-count">{c.questions.length} questions • QCM</span>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button
+                          type="button"
+                          onClick={(e) => handleEnrichCourse(e, c)}
+                          disabled={enrichingId === c.id}
+                          style={{
+                            padding: '8px 10px',
+                            borderRadius: 10,
+                            border: '1px solid #cbd5e1',
+                            background: '#f8fafc',
+                            fontSize: 12,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            color: '#334155'
+                          }}
+                          title="Ajouter 20 nouvelles questions IA à ce module"
+                        >
+                          {enrichingId === c.id ? '⏳...' : '+20 QCM'}
+                        </button>
+                        <button
+                          className="btn-start"
+                          style={{ background: quizMode === 'exam' ? '#dc2626' : c.color }}
+                          onClick={() => startQuiz(c)}
+                        >
+                          {quizMode === 'exam' ? 'Examen ⏱️' : 'Démarrer →'}
+                        </button>
+                      </div>
                     </div>
                   </div>
-
-                  <h3>{c.title}</h3>
-                  <p className="course-desc">{c.desc}</p>
-
-                  <div className="course-footer">
-                    <span className="q-count">{c.questions.length} questions • QCM</span>
-                    <button
-                      className="btn-start"
-                      style={{ background: c.color }}
-                      onClick={() => startQuiz(c)}
-                    >
-                      Démarrer →
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -2055,28 +2643,73 @@ ${courseText.slice(0, 35000)}`;
           <div className="quiz-card">
             <div className="quiz-meta">
               <span className="pill" style={{ background: '#f5f3ff', color: '#7c3aed' }}>
-                ✨ Générateur IA • 40+ questions adaptatives
+                ✨ Générateur IA • QCM & Fiches de synthèse
               </span>
               <button className="btn-ghost" onClick={() => setView('home')}>✕ Annuler</button>
             </div>
 
             <h2 className="question-text" style={{ marginBottom: 8 }}>
-              Transforme un cours en QCM pour toute la promo
+              Transforme un cours en QCM ou Fiche de révision
             </h2>
             <p className="course-desc" style={{ marginBottom: 22 }}>
-              Importe un fichier PDF ou colle le texte de ton cours. L'IA génère automatiquement 40 à 70 questions corrigées selon la taille du cours et l'ajoute à l'accueil.
+              Importe un fichier PDF ou colle le texte de ton cours. L'IA génère un quiz complet ou une fiche structurée avec pièges et flashcards.
             </p>
 
             <form onSubmit={handleGenerateQuiz} className="create-form">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+                <div className="form-group">
+                  <label>Titre du cours / chapitre *</label>
+                  <input
+                    type="text"
+                    placeholder="Ex : Physiologie respiratoire..."
+                    value={newTitle}
+                    onChange={(e) => setNewTitle(e.target.value)}
+                    style={{ maxWidth: '100%' }}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Matière (UE)</label>
+                  <select
+                    value={newSubject}
+                    onChange={(e) => setNewSubject(e.target.value)}
+                    style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: '1px solid #cbd5e1' }}
+                  >
+                    {SUBJECTS.filter((s) => s !== 'Toutes').map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               <div className="form-group">
-                <label>Titre du cours / chapitre *</label>
-                <input
-                  type="text"
-                  placeholder="Ex : Physiologie respiratoire, Pharmacocinétique..."
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  style={{ maxWidth: '100%' }}
-                />
+                <label>Longueur du quiz</label>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {[
+                    { id: 'auto', label: '⚡ Auto (40 à 70 QCM)' },
+                    { id: '20', label: '🚇 Rapide (20 QCM)' },
+                    { id: '40', label: '📚 Standard (40 QCM)' },
+                    { id: '70', label: '🔥 Intensif (70 QCM)' }
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setQuestionLength(opt.id)}
+                      style={{
+                        padding: '8px 12px',
+                        borderRadius: 10,
+                        border: questionLength === opt.id ? '2px solid #7c3aed' : '1px solid #cbd5e1',
+                        background: questionLength === opt.id ? '#f5f3ff' : '#fff',
+                        color: questionLength === opt.id ? '#6d28d9' : '#334155',
+                        fontWeight: 600,
+                        fontSize: 13,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="form-group">
@@ -2099,10 +2732,87 @@ ${courseText.slice(0, 35000)}`;
 
               {genError && <p className="error-msg" style={{ marginBottom: 14 }}>⚠️ {genError}</p>}
 
-              <button type="submit" className="btn-next" style={{ background: '#7c3aed' }} disabled={generating}>
-                {generating ? '⏳ Génération des 15 QCM en cours (~10 sec)...' : '🚀 Générer le quiz (40+ questions selon le cours) et lancer le quiz'}
-              </button>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                <button type="submit" className="btn-next" style={{ background: '#7c3aed', flex: 1 }} disabled={generating || generatingSheet}>
+                  {generating ? '⏳ Génération des QCM en cours (~15 sec)...' : '🚀 Générer le quiz et lancer'}
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ flex: 1 }}
+                  disabled={generating || generatingSheet}
+                  onClick={handleGenerateStudySheet}
+                >
+                  {generatingSheet ? '⏳ Création de la fiche...' : '📑 Générer une fiche de synthèse'}
+                </button>
+              </div>
             </form>
+          </div>
+        )}
+
+        {view === 'sheet' && studySheet && (
+          <div className="quiz-card">
+            <div className="quiz-meta">
+              <span className="pill" style={{ background: '#ecfdf5', color: '#059669' }}>
+                📑 Fiche de synthèse IA
+              </span>
+              <button className="btn-ghost" onClick={() => setView('home')}>← Retour accueil</button>
+            </div>
+
+            <h2 className="question-text" style={{ marginBottom: 10 }}>{studySheet.title}</h2>
+            <p style={{ background: '#f8fafc', padding: 14, borderRadius: 10, marginBottom: 18, lineHeight: 1.6 }}>
+              {studySheet.summary}
+            </p>
+
+            {Array.isArray(studySheet.keyPoints) && studySheet.keyPoints.length > 0 && (
+              <div style={{ marginBottom: 20 }}>
+                <h3 style={{ marginBottom: 8 }}>📌 Notions essentielles</h3>
+                <ul style={{ paddingLeft: 20, lineHeight: 1.7 }}>
+                  {studySheet.keyPoints.map((pt, i) => <li key={i}>{pt}</li>)}
+                </ul>
+              </div>
+            )}
+
+            {Array.isArray(studySheet.formulasAndDefinitions) && studySheet.formulasAndDefinitions.length > 0 && (
+              <div style={{ marginBottom: 20 }}>
+                <h3 style={{ marginBottom: 8 }}>📐 Formules & Définitions</h3>
+                <ul style={{ paddingLeft: 20, lineHeight: 1.7 }}>
+                  {studySheet.formulasAndDefinitions.map((f, i) => <li key={i}>{f}</li>)}
+                </ul>
+              </div>
+            )}
+
+            {Array.isArray(studySheet.examTraps) && studySheet.examTraps.length > 0 && (
+              <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 12, padding: 14, marginBottom: 20 }}>
+                <h3 style={{ color: '#b91c1c', marginBottom: 8 }}>⚠️ Pièges classiques d'examen</h3>
+                <ul style={{ paddingLeft: 20, color: '#7f1d1d', lineHeight: 1.7 }}>
+                  {studySheet.examTraps.map((trap, i) => <li key={i}>{trap}</li>)}
+                </ul>
+              </div>
+            )}
+
+            {Array.isArray(studySheet.flashcards) && studySheet.flashcards.length > 0 && (
+              <div style={{ marginBottom: 20 }}>
+                <h3 style={{ marginBottom: 10 }}>🗂️ Flashcards rapides</h3>
+                <div style={{ display: 'grid', gap: 10 }}>
+                  {studySheet.flashcards.map((fc, i) => (
+                    <details key={i} style={{ background: '#f5f3ff', padding: '10px 14px', borderRadius: 10, cursor: 'pointer' }}>
+                      <summary style={{ fontWeight: 600, color: '#5b21b6' }}>{fc.front}</summary>
+                      <p style={{ marginTop: 8, color: '#1e293b' }}>{fc.back}</p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button className="btn-secondary" onClick={() => setView('create')}>
+                ← Retour au cours
+              </button>
+              <button className="btn-primary" onClick={() => setView('home')}>
+                Terminer
+              </button>
+            </div>
           </div>
         )}
 
@@ -2110,9 +2820,23 @@ ${courseText.slice(0, 35000)}`;
           <div className="quiz-card">
             <div className="quiz-meta">
               <span className="pill" style={{ background: course.bgLight, color: course.color }}>
-                {course.icon} {course.title}
+                {course.icon} {course.title} {isRetryErrors ? '• Rattrapage erreurs' : ''}
               </span>
-              <span className="live-score">Score : <strong>{score}</strong></span>
+              {quizMode === 'exam' ? (
+                <span
+                  className="live-score"
+                  style={{
+                    background: timeLeft < 60 ? '#fee2e2' : '#fef3c7',
+                    color: timeLeft < 60 ? '#b91c1c' : '#92400e',
+                    padding: '4px 10px',
+                    borderRadius: 8
+                  }}
+                >
+                  ⏱️ Chrono : <strong>{formatTimer(timeLeft)}</strong>
+                </span>
+              ) : (
+                <span className="live-score">Score : <strong>{score}</strong></span>
+              )}
             </div>
 
             <div className="progress-wrap">
@@ -2125,7 +2849,7 @@ ${courseText.slice(0, 35000)}`;
                   className="progress-fill"
                   style={{
                     width: `${((qIndex + 1) / course.questions.length) * 100}%`,
-                    background: course.color
+                    background: quizMode === 'exam' ? '#dc2626' : course.color
                   }}
                 />
               </div>
@@ -2139,7 +2863,9 @@ ${courseText.slice(0, 35000)}`;
                 const isSelected = idx === picked;
                 let stateClass = '';
 
-                if (picked !== null) {
+                if (quizMode === 'exam') {
+                  if (isSelected) stateClass = 'is-correct';
+                } else if (picked !== null) {
                   if (isCorrect) stateClass = 'is-correct';
                   else if (isSelected) stateClass = 'is-wrong';
                   else stateClass = 'is-dimmed';
@@ -2150,23 +2876,75 @@ ${courseText.slice(0, 35000)}`;
                     key={idx}
                     className={`option-item ${stateClass}`}
                     onClick={() => answerQuestion(idx)}
-                    disabled={picked !== null}
+                    disabled={quizMode === 'training' && picked !== null}
                   >
                     <span className="option-letter">{LETTERS[idx]}</span>
                     <span className="option-label">{opt}</span>
-                    {picked !== null && isCorrect && <span className="status-icon">✓</span>}
-                    {picked !== null && isSelected && !isCorrect && <span className="status-icon">✕</span>}
+                    {quizMode === 'training' && picked !== null && isCorrect && <span className="status-icon">✓</span>}
+                    {quizMode === 'training' && picked !== null && isSelected && !isCorrect && <span className="status-icon">✕</span>}
                   </button>
                 );
               })}
             </div>
 
-            {picked !== null && (
+            {quizMode === 'exam' && (
+              <div style={{ marginTop: 18, display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                <button
+                  className="btn-secondary"
+                  disabled={qIndex === 0}
+                  onClick={() => {
+                    const prevIdx = qIndex - 1;
+                    setQIndex(prevIdx);
+                    setPicked(userAnswers[prevIdx] !== undefined ? userAnswers[prevIdx] : null);
+                  }}
+                >
+                  ← Précédente
+                </button>
+                <button
+                  className="btn-next"
+                  style={{ background: '#dc2626' }}
+                  onClick={nextQuestion}
+                >
+                  {qIndex + 1 === course.questions.length ? 'Terminer et noter mon examen 🎓' : 'Valider et passer →'}
+                </button>
+              </div>
+            )}
+
+            {quizMode === 'training' && picked !== null && (
               <div className="feedback-box">
                 <div className="feedback-title">
                   {picked === course.questions[qIndex].answer ? '✅ Bonne réponse !' : '💡 Explication'}
                 </div>
                 <p>{course.questions[qIndex].explanation}</p>
+
+                {picked !== course.questions[qIndex].answer && (
+                  <div style={{ marginTop: 10, marginBottom: 12 }}>
+                    {!deepExplain ? (
+                      <button
+                        type="button"
+                        onClick={askDeepExplanation}
+                        disabled={loadingExplain}
+                        style={{
+                          padding: '7px 12px',
+                          borderRadius: 8,
+                          border: '1px solid #8b5cf6',
+                          background: '#f5f3ff',
+                          color: '#6d28d9',
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {loadingExplain ? '⏳ Analyse du piège...' : "🧠 Pourquoi j'ai faux ? (Astuce & moyen mnémotechnique)"}
+                      </button>
+                    ) : (
+                      <div style={{ background: '#f5f3ff', borderLeft: '3px solid #7c3aed', padding: 10, borderRadius: 8, fontSize: 13, whiteSpace: 'pre-line' }}>
+                        {deepExplain}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <button
                   className="btn-next"
                   style={{ background: course.color }}
@@ -2181,6 +2959,7 @@ ${courseText.slice(0, 35000)}`;
 
         {view === 'result' && course && (() => {
           const fb = getScoreFeedback(score, course.questions.length);
+          const grade20 = Math.max(0, Math.round((score / course.questions.length) * 200) / 10);
           return (
             <div className="result-card">
               <div className="result-badge" style={{ background: fb.bg, color: fb.color }}>
@@ -2194,11 +2973,29 @@ ${courseText.slice(0, 35000)}`;
                 <span className="score-den">/ {course.questions.length}</span>
               </div>
 
+              <p style={{ fontSize: 18, fontWeight: 700, color: '#1e293b', marginBottom: 6 }}>
+                Note type concours : {grade20} / 20
+              </p>
+
               <p className="saved-note">✓ Score enregistré dans le classement de la promo</p>
 
-              <div className="result-actions">
+              <div className="result-actions" style={{ flexWrap: 'wrap' }}>
+                {wrongQuestions.length > 0 && (
+                  <button
+                    className="btn-next"
+                    style={{ background: '#e11d48' }}
+                    onClick={() =>
+                      startQuiz(
+                        { ...course, questions: wrongQuestions },
+                        { mode: 'training', isRetry: true }
+                      )
+                    }
+                  >
+                    🎯 Rejouer uniquement mes erreurs ({wrongQuestions.length})
+                  </button>
+                )}
                 <button className="btn-secondary" onClick={() => startQuiz(course)}>
-                  ↻ Refaire ce quiz
+                  ↻ Refaire tout le quiz
                 </button>
                 <button
                   className="btn-leaderboard"
