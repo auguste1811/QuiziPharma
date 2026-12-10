@@ -1662,6 +1662,63 @@ export default function App() {
   const [genError, setGenError] = useState('');
   const [studySheet, setStudySheet] = useState(null);
   const [generatingSheet, setGeneratingSheet] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speechRate, setSpeechRate] = useState(1.1);
+
+  const stopSpeech = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsSpeaking(false);
+  };
+
+  useEffect(() => {
+    return () => stopSpeech();
+  }, [view]);
+
+  const togglePodcastRead = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      alert("La synthèse vocale n'est pas supportée par ce navigateur.");
+      return;
+    }
+    if (isSpeaking) {
+      stopSpeech();
+      return;
+    }
+    if (!studySheet) return;
+
+    window.speechSynthesis.cancel();
+
+    const sections = [
+      `Fiche de révision : ${studySheet.title}.`,
+      `Résumé essentiel : ${studySheet.summary}`,
+      Array.isArray(studySheet.keyPoints) && studySheet.keyPoints.length > 0
+        ? `Notions clés à retenir : ${studySheet.keyPoints.join('. ')}.`
+        : '',
+      Array.isArray(studySheet.formulasAndDefinitions) && studySheet.formulasAndDefinitions.length > 0
+        ? `Formules et définitions : ${studySheet.formulasAndDefinitions.join('. ')}.`
+        : '',
+      Array.isArray(studySheet.examTraps) && studySheet.examTraps.length > 0
+        ? `Attention aux pièges d'examen : ${studySheet.examTraps.join('. ')}.`
+        : ''
+    ].filter(Boolean);
+
+    const fullText = sections.join(' ... ').replace(/[*#]/g, '');
+    const utterance = new SpeechSynthesisUtterance(fullText);
+    utterance.lang = 'fr-FR';
+    utterance.rate = speechRate;
+
+    const voices = window.speechSynthesis.getVoices();
+    const frVoice = voices.find((v) => v.lang.startsWith('fr') && /thomas|audrey|amelie|google|natural/i.test(v.name))
+      || voices.find((v) => v.lang.startsWith('fr'));
+    if (frVoice) utterance.voice = frVoice;
+
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  };
 
   // Modes révision, examen, erreurs & progression
   const [quizMode, setQuizMode] = useState('training'); // 'training' | 'exam'
@@ -2757,6 +2814,74 @@ Explique en 4-5 lignes maximum :
                 📑 Fiche de synthèse IA
               </span>
               <button className="btn-ghost" onClick={() => setView('home')}>← Retour accueil</button>
+            </div>
+
+            <div
+              style={{
+                background: 'linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%)',
+                border: '1px solid #c7d2fe',
+                borderRadius: 12,
+                padding: '12px 16px',
+                marginBottom: 16,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 10
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 700, color: '#3730a3', fontSize: 14 }}>
+                  🎧 Mode Podcast (Écoute dans les transports)
+                </div>
+                <div style={{ fontSize: 12, color: '#4f46e5' }}>
+                  Lit à voix haute le résumé, les notions clés et les pièges d'examen
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <select
+                  value={speechRate}
+                  onChange={(e) => {
+                    const newRate = parseFloat(e.target.value);
+                    setSpeechRate(newRate);
+                    if (isSpeaking) stopSpeech();
+                  }}
+                  title="Vitesse de lecture"
+                  style={{
+                    padding: '7px 10px',
+                    borderRadius: 8,
+                    border: '1px solid #a5b4fc',
+                    background: '#fff',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: '#3730a3'
+                  }}
+                >
+                  <option value="0.9">0.9x</option>
+                  <option value="1">1.0x</option>
+                  <option value="1.1">1.1x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                </select>
+
+                <button
+                  type="button"
+                  onClick={togglePodcastRead}
+                  style={{
+                    padding: '9px 14px',
+                    borderRadius: 10,
+                    border: 'none',
+                    background: isSpeaking ? '#dc2626' : '#4f46e5',
+                    color: '#fff',
+                    fontWeight: 700,
+                    fontSize: 13,
+                    cursor: 'pointer'
+                  }}
+                >
+                  {isSpeaking ? '⏹️ Arrêter la lecture' : '🔊 Écouter la fiche de synthèse'}
+                </button>
+              </div>
             </div>
 
             <h2 className="question-text" style={{ marginBottom: 10 }}>{studySheet.title}</h2>
